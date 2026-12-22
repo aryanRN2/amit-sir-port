@@ -109,7 +109,7 @@ export const PROFILE: ProfileData = {
     {
       label: 'Indexed Citations',
       value: '5,055+',
-      sublabel: 'OpenAlex verified',
+      sublabel: 'Source: OpenAlex',
     },
     {
       label: 'h-index / i10',
@@ -122,7 +122,7 @@ export const PROFILE: ProfileData = {
       sublabel: 'OpenAlex + BHU 2026',
     },
     {
-      label: 'Impact Factor',
+      label: 'Cumulative Impact Factor',
       value: '~260',
       sublabel: '80+ journal articles (ORCID)',
     },

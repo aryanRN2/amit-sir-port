@@ -118,7 +118,7 @@ export function Hero({ onNavigate }: HeroProps) {
             </h1>
 
             <p className="mt-4 text-[19px] font-normal tracking-[-0.01em] text-[var(--muted)] sm:text-[21px]">
-              {PROFILE.designation}, {PROFILE.university}
+              Professor of Geography, {PROFILE.university}
             </p>
 
             <p className="mt-5 max-w-[60ch] text-[17px] font-light leading-[1.65] text-[var(--ink)]">
@@ -213,7 +213,7 @@ export function Hero({ onNavigate }: HeroProps) {
               <div className="whitespace-nowrap tabular-nums text-[24px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
                 {item.value}
               </div>
-              <div className="label-mono mt-2.5">
+              <div className="label-mono mt-2.5" style={{ letterSpacing: '0.05em' }}>
                 {item.label}
               </div>
               <div className="mt-1 text-[13px] font-normal leading-[1.4] text-[var(--muted)]">
