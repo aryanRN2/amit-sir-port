@@ -75,9 +75,11 @@ export function ProjectsSection() {
                 <h3 className="text-[18px] font-medium leading-[1.4] text-[var(--ink)]">
                   {project.title}
                 </h3>
-                <p className="mt-2 flex items-center gap-2.5 text-[15px] font-normal text-[var(--muted)]">
-                  <OrgLogo name={project.agency} size="sm" />
-                  <span>{project.agency}</span>
+                <p className="mt-2 flex items-start gap-2.5 text-[15px] font-normal text-[var(--muted)] sm:items-center">
+                  <span className="mt-0.5 shrink-0 sm:mt-0">
+                    <OrgLogo name={project.agency} size="sm" />
+                  </span>
+                  <span className="min-w-0">{project.agency}</span>
                 </p>
                 <p className="mt-2.5 max-w-[60ch] text-[17px] font-light leading-[1.6] text-[var(--ink)]">
                   {project.summary}

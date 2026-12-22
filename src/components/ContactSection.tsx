@@ -86,7 +86,7 @@ export function ContactSection() {
                 {PROFILE.links.map((link, idx) => (
                   <li
                     key={link.label}
-                    className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-[var(--rule)] py-3 ${
+                    className={`flex flex-wrap items-center justify-between gap-x-4 border-b border-[var(--rule)] py-1 ${
                       idx === PROFILE.links.length - 1 ? 'sm:col-span-2' : ''
                     }`}
                   >
@@ -94,7 +94,7 @@ export function ContactSection() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="link-editorial text-[15px] font-normal"
+                      className="link-editorial inline-flex min-h-[44px] items-center text-[15px] font-normal"
                     >
                       {link.label}
                     </a>

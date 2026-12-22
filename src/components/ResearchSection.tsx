@@ -47,9 +47,11 @@ export function ResearchSection() {
           <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {SENSOR_MISSIONS.map((m) => (
               <div key={m.name} className="border-t border-[var(--rule)] pt-4">
-                <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.05em] text-[var(--muted)]">
-                  <OrgLogo name={m.agency} size="sm" />
-                  <span>{m.agency}</span>
+                <p className="flex items-start gap-2 font-mono text-[13px] uppercase tracking-[0.05em] text-[var(--muted)] sm:items-center">
+                  <span className="mt-0.5 shrink-0 sm:mt-0">
+                    <OrgLogo name={m.agency} size="sm" />
+                  </span>
+                  <span className="min-w-0">{m.agency}</span>
                 </p>
                 <h4 className="mt-2 text-[17px] font-medium leading-[1.35] text-[var(--ink)]">
                   {m.name}

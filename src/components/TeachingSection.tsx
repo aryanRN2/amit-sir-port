@@ -140,9 +140,11 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 flex items-center gap-2 text-[15px] font-normal text-[var(--muted)]">
-                  <OrgLogo name={item.organization} size="sm" />
-                  <span>{item.organization}</span>
+                <p className="mt-1 flex items-start gap-2 text-[15px] font-normal text-[var(--muted)] sm:items-center">
+                  <span className="mt-0.5 shrink-0 sm:mt-0">
+                    <OrgLogo name={item.organization} size="sm" />
+                  </span>
+                  <span className="min-w-0">{item.organization}</span>
                 </p>
                 {item.details && (
                   <p className="mt-1 text-[15px] font-light leading-[1.55] text-[var(--muted)]">

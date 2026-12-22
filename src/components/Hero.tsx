@@ -102,14 +102,14 @@ export function Hero({ onNavigate }: HeroProps) {
 
   return (
     <section id="top" className="border-b border-[var(--rule)]">
-      <div className="mx-auto max-w-[1120px] px-4 pb-12 pt-8 sm:px-8 sm:pb-16 sm:pt-12">
-        {/* Hero: Name, position, research statement + plain portrait aligned to top of name */}
-        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12 md:gap-8">
-          <div className="md:col-span-8">
+      <div className="mx-auto max-w-[1120px] px-4 pb-12 pt-7 sm:px-8 sm:pb-16 sm:pt-12">
+        {/* Hero: Name + top-aligned plain portrait side-by-side on both mobile and desktop */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-5 md:grid-cols-12 md:gap-x-8 md:gap-y-0">
+          <div className="min-w-0 md:col-span-8">
             <h1
               className="font-light text-[var(--ink)]"
               style={{
-                fontSize: 'clamp(44px, 5vw, 72px)',
+                fontSize: 'clamp(36px, 5vw, 72px)',
                 lineHeight: 1.02,
                 letterSpacing: '-0.04em',
               }}
@@ -117,23 +117,33 @@ export function Hero({ onNavigate }: HeroProps) {
               {PROFILE.honorific} {PROFILE.name}
             </h1>
 
-            <p className="mt-4 text-[19px] font-normal tracking-[-0.01em] text-[var(--muted)] sm:text-[21px]">
+            <p className="mt-3 text-[16px] font-normal leading-[1.4] tracking-[-0.01em] text-[var(--muted)] sm:mt-4 sm:text-[19px] md:text-[21px]">
               Professor of Geography, {PROFILE.university}
             </p>
+          </div>
 
-            <p className="mt-5 max-w-[60ch] text-[17px] font-light leading-[1.65] text-[var(--ink)]">
+          <div className="md:col-span-4 md:row-span-2 md:justify-self-end">
+            <img
+              src={PROFILE.photoUrl}
+              alt="Portrait of Prof. Amit Kumar"
+              className="block aspect-[4/5] w-[96px] object-cover object-top sm:w-[140px] md:w-[220px]"
+            />
+          </div>
+
+          <div className="col-span-2 min-w-0 md:col-span-8">
+            <p className="max-w-[60ch] text-[16px] font-light leading-[1.6] text-[var(--ink)] sm:mt-5 sm:text-[17px] sm:leading-[1.65]">
               {PROFILE.tagline}
             </p>
 
             {/* Quiet line of affiliations */}
-            <p className="mt-6 text-[15px] font-normal leading-[1.6] text-[var(--muted)]">
+            <p className="mt-4 text-[14px] font-normal leading-[1.55] text-[var(--muted)] sm:mt-6 sm:text-[15px] sm:leading-[1.6]">
               Department of Geography, Institute of Science · Fulbright-Nehru Fellow · President, ISRS Varanasi
             </p>
 
             {/* Actions: solid green Publications button + underlined text links */}
             <nav
               aria-label="Profile links"
-              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-normal sm:gap-x-6 sm:gap-y-3"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-normal sm:mt-6 sm:gap-x-6 sm:gap-y-3"
             >
               <a
                 href="/publications"
@@ -182,14 +192,6 @@ export function Hero({ onNavigate }: HeroProps) {
               </a>
             </nav>
           </div>
-
-          <div className="md:col-span-4 md:justify-self-end">
-            <img
-              src={PROFILE.photoUrl}
-              alt="Portrait of Prof. Amit Kumar"
-              className="block aspect-[4/5] w-full max-w-[168px] object-cover object-top sm:max-w-[200px] md:max-w-[220px]"
-            />
-          </div>
         </div>
 
         {/* Statistics row — visible above the fold at 1440×800 */}
@@ -210,10 +212,10 @@ export function Hero({ onNavigate }: HeroProps) {
                 idx > 0 ? 'lg:border-l lg:border-[var(--rule)] lg:pl-4' : 'lg:border-l-0 lg:pl-0'
               }`}
             >
-              <div className="whitespace-nowrap tabular-nums text-[22px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
+              <div className="whitespace-nowrap tabular-nums text-[20px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
                 {item.value}
               </div>
-              <div className="label-mono mt-2.5" style={{ letterSpacing: '0.05em' }}>
+              <div className="label-mono mt-2.5 break-words" style={{ letterSpacing: '0.05em' }}>
                 {item.label}
               </div>
               <div className="mt-1 text-[13px] font-normal leading-[1.4] text-[var(--muted)]">

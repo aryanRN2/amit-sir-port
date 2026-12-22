@@ -43,9 +43,11 @@ export function AboutSection() {
                       <h4 className="text-[17px] font-medium text-[var(--ink)]">
                         {entry.role}
                       </h4>
-                      <p className="mt-1 flex items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]">
-                        <OrgLogo name={entry.organization} size="sm" />
-                        <span>{entry.organization}</span>
+                      <p className="mt-1 flex items-start gap-2.5 text-[15px] font-normal text-[var(--ink)] sm:items-center">
+                        <span className="mt-0.5 shrink-0 sm:mt-0">
+                          <OrgLogo name={entry.organization} size="sm" />
+                        </span>
+                        <span className="min-w-0">{entry.organization}</span>
                       </p>
                       {(entry.department || entry.location) && (
                         <p className="mt-0.5 text-[15px] font-normal text-[var(--muted)]">
@@ -78,9 +80,11 @@ export function AboutSection() {
                       <h4 className="text-[17px] font-medium text-[var(--ink)]">
                         {entry.role}
                       </h4>
-                      <p className="mt-1 flex items-center gap-2.5 text-[15px] font-normal text-[var(--muted)]">
-                        <OrgLogo name={entry.organization} size="sm" />
-                        <span>
+                      <p className="mt-1 flex items-start gap-2.5 text-[15px] font-normal text-[var(--muted)] sm:items-center">
+                        <span className="mt-0.5 shrink-0 sm:mt-0">
+                          <OrgLogo name={entry.organization} size="sm" />
+                        </span>
+                        <span className="min-w-0">
                           {entry.organization}
                           {entry.department ? ` · ${entry.department}` : ''}
                           {entry.location ? ` · ${entry.location}` : ''}

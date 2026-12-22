@@ -139,7 +139,11 @@ export function PublicationsSection() {
 
         {/* Type filter tabs */}
         <div
-          className="no-scrollbar mt-8 flex gap-5 overflow-x-auto border-b border-[var(--rule)] pr-4 sm:mt-10 sm:gap-6"
+          className="no-scrollbar mt-8 flex gap-5 overflow-x-auto border-b border-[var(--rule)] pr-10 sm:mt-10 sm:gap-6 sm:pr-0"
+          style={{
+            WebkitMaskImage: 'linear-gradient(to right, black 88%, transparent 100%)',
+            maskImage: 'linear-gradient(to right, black 88%, transparent 100%)',
+          }}
           role="tablist"
           aria-label="Filter publications by type"
         >
@@ -175,8 +179,8 @@ export function PublicationsSection() {
         </div>
 
         {/* Aligned Search, Year, Sort fields + real Open access checkbox */}
-        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-12 sm:items-end">
-          <div className="flex flex-col sm:col-span-6">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-12 sm:items-end sm:gap-x-6">
+          <div className="col-span-2 flex flex-col sm:col-span-6">
             <label htmlFor="pub-search-input" className="label-mono block">
               Search
             </label>
@@ -193,7 +197,7 @@ export function PublicationsSection() {
             />
           </div>
 
-          <div className="flex flex-col sm:col-span-2">
+          <div className="col-span-1 flex flex-col sm:col-span-2">
             <label htmlFor="pub-year-select" className="label-mono block">
               Year
             </label>
@@ -215,7 +219,7 @@ export function PublicationsSection() {
             </select>
           </div>
 
-          <div className="flex flex-col sm:col-span-2">
+          <div className="col-span-1 flex flex-col sm:col-span-2">
             <label htmlFor="pub-sort-select" className="label-mono block">
               Sort
             </label>
@@ -231,7 +235,7 @@ export function PublicationsSection() {
             </select>
           </div>
 
-          <div className="flex items-end sm:col-span-2">
+          <div className="col-span-2 flex items-end sm:col-span-2">
             <label
               htmlFor="pub-oa-checkbox"
               className="inline-flex h-11 cursor-pointer items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]"

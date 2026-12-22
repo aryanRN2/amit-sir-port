@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -30,7 +31,24 @@ const TYPE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
+function useIsNarrow() {
+  const [narrow, setNarrow] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setNarrow(e.matches);
+    setNarrow(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return narrow;
+}
+
 export function MetricsCharts() {
+  const isNarrow = useIsNarrow();
   const ink = '#111111';
   const muted = '#555555';
   const rule = '#E5E5E2';
@@ -43,6 +61,7 @@ export function MetricsCharts() {
   }));
 
   const maxCoauthor = TOP_COAUTHORS[0]?.count || 1;
+  const tickFontSize = isNarrow ? 11 : 13;
 
   return (
     <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
@@ -59,38 +78,43 @@ export function MetricsCharts() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-12 border-b border-[var(--rule)] py-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 gap-12 border-b border-[var(--rule)] py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
+          <div className="min-w-0 lg:col-span-8">
             <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-[17px] font-medium text-[var(--ink)]">
                 Annual Citations &amp; Publications (2011–2026)
               </h3>
-              <span className="font-mono text-[13px] uppercase tracking-[0.04em] text-[var(--muted)]">
+              <span className="font-mono text-[12px] uppercase tracking-[0.04em] text-[var(--muted)] sm:text-[13px]">
                 Bars: Citations · Line: Works
               </span>
             </div>
             <div className="h-64 w-full sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={YEARLY_METRICS} margin={{ top: 8, right: 4, left: -14, bottom: 0 }}>
+                <ComposedChart
+                  data={YEARLY_METRICS}
+                  margin={{ top: 8, right: isNarrow ? 2 : 8, left: isNarrow ? -8 : -10, bottom: 0 }}
+                >
                   <CartesianGrid stroke={rule} vertical={false} />
                   <XAxis
                     dataKey="year"
-                    minTickGap={18}
+                    minTickGap={isNarrow ? 22 : 14}
                     interval="preserveStartEnd"
-                    tick={{ fill: muted, fontSize: 12, fontFamily: 'Geist Mono, monospace' }}
+                    tick={{ fill: muted, fontSize: tickFontSize, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={{ stroke: rule }}
                     tickLine={false}
                   />
                   <YAxis
                     yAxisId="left"
-                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    width={isNarrow ? 42 : 52}
+                    tick={{ fill: muted, fontSize: tickFontSize, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    width={isNarrow ? 26 : 36}
+                    tick={{ fill: muted, fontSize: tickFontSize, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -127,28 +151,32 @@ export function MetricsCharts() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 lg:border-l lg:border-[var(--rule)] lg:pl-10">
+          <div className="min-w-0 lg:col-span-4 lg:border-l lg:border-[var(--rule)] lg:pl-10">
             <h3 className="mb-1 text-[17px] font-medium text-[var(--ink)]">
               Publication Mix
             </h3>
             <p className="mb-6 text-[15px] font-normal text-[var(--muted)]">
               {BIBLIOMETRICS.totalWorks} OpenAlex records (+2 BHU 2026)
             </p>
-            <div className="h-72 w-full">
+            <div className="h-64 w-full sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={typeData} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
+                <BarChart
+                  data={typeData}
+                  layout="vertical"
+                  margin={{ top: 0, right: isNarrow ? 18 : 16, left: 0, bottom: 0 }}
+                >
                   <CartesianGrid stroke={rule} horizontal={false} />
                   <XAxis
                     type="number"
-                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    tick={{ fill: muted, fontSize: tickFontSize, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={{ stroke: rule }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
-                    width={126}
-                    tick={{ fill: muted, fontSize: 13 }}
+                    width={isNarrow ? 108 : 126}
+                    tick={{ fill: muted, fontSize: isNarrow ? 12 : 13 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -175,8 +203,8 @@ export function MetricsCharts() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-12 pt-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-6">
+        <div className="grid grid-cols-1 gap-12 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10">
+          <div className="min-w-0 lg:col-span-6">
             <h3 className="label-mono mb-6">Frequent Collaborators (OpenAlex Co-authors)</h3>
             <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_COAUTHORS.slice(0, 10).map((c) => (
@@ -198,7 +226,7 @@ export function MetricsCharts() {
             </ul>
           </div>
 
-          <div className="lg:col-span-6 lg:border-l lg:border-[var(--rule)] lg:pl-10">
+          <div className="min-w-0 lg:col-span-6 lg:border-l lg:border-[var(--rule)] lg:pl-10">
             <h3 className="label-mono mb-6">Recurring Journals &amp; Proceedings</h3>
             <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_VENUES.map((v) => (
@@ -206,7 +234,7 @@ export function MetricsCharts() {
                   key={v.name}
                   className="flex items-baseline justify-between gap-4 py-2.5"
                 >
-                  <span className="text-[15px] font-normal text-[var(--ink)]">
+                  <span className="min-w-0 text-[15px] font-normal text-[var(--ink)]">
                     {v.name}
                   </span>
                   <span className="shrink-0 font-mono text-[13px] tabular-nums text-[var(--muted)]">
