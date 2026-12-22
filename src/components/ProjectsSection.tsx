@@ -88,9 +88,14 @@ export function ProjectsSection() {
                   </div>
 
                   <div className="flex items-start justify-between gap-4 md:col-span-9">
-                    <h3 className="text-[17px] font-medium leading-[1.4] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[18px]">
-                      {project.title}
-                    </h3>
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="mt-0.5 shrink-0">
+                        <OrgLogo name={project.agency} size="sm" />
+                      </span>
+                      <h3 className="min-w-0 text-[17px] font-medium leading-[1.4] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[18px]">
+                        {project.title}
+                      </h3>
+                    </div>
                     <ChevronDown
                       className={`mt-1 h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:text-[var(--accent)] ${
                         isOpen ? 'rotate-180 text-[var(--accent)]' : ''
@@ -107,14 +112,9 @@ export function ProjectsSection() {
                     className="grid grid-cols-1 pb-6 md:grid-cols-12 md:gap-8"
                   >
                     <div className="hidden md:col-span-3 md:block" />
-                    <div className="md:col-span-9">
-                      <p className="flex items-start gap-2.5 text-[15px] font-normal text-[var(--muted)] sm:items-center">
-                        <span className="mt-0.5 shrink-0 sm:mt-0">
-                          <OrgLogo name={project.agency} size="sm" />
-                        </span>
-                        <span className="min-w-0">
-                          {project.agency} · {project.role}
-                        </span>
+                    <div className="md:col-span-9 md:pl-9">
+                      <p className="text-[15px] font-normal text-[var(--muted)]">
+                        {project.agency} · {project.role}
                       </p>
                       <p className="mt-3 max-w-[60ch] text-[16px] font-light leading-[1.6] text-[var(--ink)] sm:text-[17px]">
                         {project.summary}

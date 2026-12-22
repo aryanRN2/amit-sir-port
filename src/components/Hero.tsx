@@ -1,4 +1,3 @@
-import { RESEARCH_NETWORKS } from '../data/home';
 import { PROFILE } from '../data/profile';
 
 export function Hero() {
@@ -34,22 +33,6 @@ export function Hero() {
             </div>
           ))}
         </div>
-
-        <p
-          aria-label="Research networks and funding agencies"
-          className="mt-6 font-mono text-[13px] leading-[1.8] text-[var(--muted)]"
-        >
-          {RESEARCH_NETWORKS.map((network, idx) => (
-            <span key={network}>
-              {idx > 0 && (
-                <span aria-hidden="true" className="mx-2 text-[var(--rule)]">
-                  ·
-                </span>
-              )}
-              {network}
-            </span>
-          ))}
-        </p>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import {
   TOP_PEER_REVIEW_VENUES,
 } from '../data/booksAndEditorial';
 import { OrgLogo } from './OrgLogo';
+import { BOOK_COVER_BY_ISBN, PublicationCover } from './PublicationCover';
 
 export function BooksEditorialSection() {
   const shownCount = TOP_PEER_REVIEW_VENUES.slice(0, 8).reduce((s, v) => s + v.count, 0);
@@ -20,16 +21,33 @@ export function BooksEditorialSection() {
         <div className="mt-12 grid grid-cols-1 gap-12 border-t border-[var(--rule)] pt-10 md:grid-cols-2 md:gap-10">
           {EDITED_BOOKS.map((book) => (
             <article key={book.isbnPrint} className="flex flex-col">
-              <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
-                <OrgLogo name={book.publisher} size="sm" />
-                <span>{book.publisher} · {book.year} · Edited Volume</span>
-              </p>
-              <h3 className="mt-3 text-[21px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink)]">
-                {book.title}
-              </h3>
-              <p className="mt-2 text-[15px] font-normal text-[var(--muted)]">
-                {book.editors}
-              </p>
+              <div className="flex items-start gap-5">
+                <a
+                  href={book.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 transition-opacity hover:opacity-85"
+                >
+                  <PublicationCover
+                    src={BOOK_COVER_BY_ISBN[book.isbnPrint]}
+                    alt={`Cover of ${book.title}`}
+                    type="book"
+                    size="lg"
+                  />
+                </a>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
+                    <OrgLogo name={book.publisher} size="sm" />
+                    <span>{book.publisher} · {book.year} · Edited Volume</span>
+                  </p>
+                  <h3 className="mt-2.5 text-[21px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink)]">
+                    {book.title}
+                  </h3>
+                  <p className="mt-2 text-[15px] font-normal text-[var(--muted)]">
+                    {book.editors}
+                  </p>
+                </div>
+              </div>
               <p className="mt-4 max-w-[54ch] flex-1 text-[17px] font-light leading-[1.65] text-[var(--ink)]">
                 {book.description}
               </p>

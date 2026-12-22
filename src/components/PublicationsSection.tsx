@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PUBLICATIONS } from '../data/publications';
 import type { PublicationItem } from '../types';
+import { PublicationCover } from './PublicationCover';
 
 type TypeFilter =
   | 'all'
@@ -261,44 +262,53 @@ export function PublicationsSection() {
 
     return (
       <li key={pub.id} className="py-5 sm:py-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-          <div className="min-w-0 flex-1">
-            <h4 className="text-[17px] font-medium leading-[1.45] text-[var(--ink)]">
-              {paperUrl ? (
-                <a
-                  href={paperUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
-                >
-                  {pub.title}
-                </a>
-              ) : (
-                <span>{pub.title}</span>
-              )}
-            </h4>
-
-            <p className="mt-1 text-[15px] font-normal text-[var(--muted)]">
-              {pub.venue}
-              {pub.year > 0 ? (
-                <>
-                  {' · '}
-                  <span className="font-mono text-[13px] tabular-nums">{pub.year}</span>
-                </>
-              ) : null}
-              {pub.isOa ? (
-                <>
-                  {' · '}
-                  <span className="font-mono text-[13px]">Open access</span>
-                </>
-              ) : null}
-            </p>
-
-            <AuthorLine
-              pub={pub}
-              expanded={Boolean(expandedAuthors[pub.id])}
-              onToggle={() => toggleAuthors(pub.id)}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <PublicationCover
+              doi={pub.doi}
+              venue={pub.venue}
+              type={pub.type}
+              alt=""
+              size="sm"
             />
+            <div className="min-w-0 flex-1">
+              <h4 className="text-[17px] font-medium leading-[1.45] text-[var(--ink)]">
+                {paperUrl ? (
+                  <a
+                    href={paperUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
+                  >
+                    {pub.title}
+                  </a>
+                ) : (
+                  <span>{pub.title}</span>
+                )}
+              </h4>
+
+              <p className="mt-1 text-[15px] font-normal text-[var(--muted)]">
+                {pub.venue}
+                {pub.year > 0 ? (
+                  <>
+                    {' · '}
+                    <span className="font-mono text-[13px] tabular-nums">{pub.year}</span>
+                  </>
+                ) : null}
+                {pub.isOa ? (
+                  <>
+                    {' · '}
+                    <span className="font-mono text-[13px]">Open access</span>
+                  </>
+                ) : null}
+              </p>
+
+              <AuthorLine
+                pub={pub}
+                expanded={Boolean(expandedAuthors[pub.id])}
+                onToggle={() => toggleAuthors(pub.id)}
+              />
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-4 pt-1 sm:flex-col sm:items-end sm:gap-1 sm:pt-0">
@@ -478,37 +488,46 @@ export function PublicationsSection() {
                 return (
                   <li
                     key={`top-${pub.id}`}
-                    className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-4 py-5 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:gap-x-6"
+                    className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-x-4 py-5 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:gap-x-6"
                   >
-                    <span className="font-mono text-[13px] tabular-nums text-[var(--muted)]">
+                    <span className="pt-1 font-mono text-[13px] tabular-nums text-[var(--muted)]">
                       {idx + 1}.
                     </span>
-                    <div className="min-w-0">
-                      <h3 className="text-[17px] font-medium leading-[1.45] text-[var(--ink)]">
-                        {paperUrl ? (
-                          <a
-                            href={paperUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="transition-colors hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
-                          >
-                            {pub.title}
-                          </a>
-                        ) : (
-                          <span>{pub.title}</span>
-                        )}
-                      </h3>
-                      <p className="mt-1 text-[15px] font-normal text-[var(--muted)]">
-                        {pub.venue}
-                        {pub.year > 0 ? (
-                          <>
-                            {' · '}
-                            <span className="font-mono text-[13px] tabular-nums">{pub.year}</span>
-                          </>
-                        ) : null}
-                      </p>
+                    <div className="flex min-w-0 items-start gap-4">
+                      <PublicationCover
+                        doi={pub.doi}
+                        venue={pub.venue}
+                        type={pub.type}
+                        alt=""
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="text-[17px] font-medium leading-[1.45] text-[var(--ink)]">
+                          {paperUrl ? (
+                            <a
+                              href={paperUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="transition-colors hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
+                            >
+                              {pub.title}
+                            </a>
+                          ) : (
+                            <span>{pub.title}</span>
+                          )}
+                        </h3>
+                        <p className="mt-1 text-[15px] font-normal text-[var(--muted)]">
+                          {pub.venue}
+                          {pub.year > 0 ? (
+                            <>
+                              {' · '}
+                              <span className="font-mono text-[13px] tabular-nums">{pub.year}</span>
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
                     </div>
-                    <div className="col-start-2 mt-1.5 font-mono text-[13px] tabular-nums text-[var(--muted)] sm:col-start-3 sm:mt-0 sm:text-right">
+                    <div className="col-start-2 mt-1.5 font-mono text-[13px] tabular-nums text-[var(--muted)] sm:col-start-3 sm:mt-0 sm:pt-1 sm:text-right">
                       {pub.citedBy.toLocaleString()} citations
                     </div>
                   </li>
