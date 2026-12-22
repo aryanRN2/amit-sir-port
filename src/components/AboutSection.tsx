@@ -24,7 +24,19 @@ export function AboutSection() {
             <div className="border-t border-[var(--rule)] pt-8">
               <h3 className="label-mono">Research Keywords</h3>
               <p className="mt-4 max-w-[60ch] text-[15px] font-normal leading-[1.8] text-[var(--muted)]">
-                {PROFILE.keywords.join(' · ')}
+                {PROFILE.keywords.map((kw, idx) => (
+                  <span key={kw}>
+                    {idx > 0 && ' · '}
+                    <a
+                      href={`https://scholar.google.com/citations?view_op=search_authors&hl=en&mauthors=label:${encodeURIComponent(kw.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''))}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-editorial text-[var(--muted)] hover:text-[var(--accent)]"
+                    >
+                      {kw}
+                    </a>
+                  </span>
+                ))}
               </p>
             </div>
 

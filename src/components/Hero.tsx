@@ -87,6 +87,13 @@ const RESEARCHER_IDS: ResearcherIdRow[] = [
   },
 ];
 
+const SCHOLAR_INTERESTS = [
+  { label: 'Urban Science', url: 'https://scholar.google.com/citations?view_op=search_authors&hl=en&mauthors=label:urban_science' },
+  { label: 'Landscape Ecology', url: 'https://scholar.google.com/citations?view_op=search_authors&hl=en&mauthors=label:landscape_ecology' },
+  { label: 'Hazard-Risk Reduction', url: 'https://scholar.google.com/citations?view_op=search_authors&hl=en&mauthors=label:hazard_risk_reduction' },
+  { label: 'Remote Sensing & GIS', url: 'https://scholar.google.com/citations?view_op=search_authors&hl=en&mauthors=label:remote_sensing_gis' },
+];
+
 export function Hero({ onNavigate }: HeroProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -118,7 +125,15 @@ export function Hero({ onNavigate }: HeroProps) {
             </h1>
 
             <p className="mt-3 text-[16px] font-normal leading-[1.4] tracking-[-0.01em] text-[var(--muted)] sm:mt-4 sm:text-[19px] md:text-[21px]">
-              Professor of Geography, {PROFILE.university}
+              Professor of Geography,{' '}
+              <a
+                href="https://www.bhu.ac.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-editorial text-[var(--muted)] hover:text-[var(--accent)]"
+              >
+                {PROFILE.university}
+              </a>
             </p>
           </div>
 
@@ -135,9 +150,51 @@ export function Hero({ onNavigate }: HeroProps) {
               {PROFILE.tagline}
             </p>
 
-            {/* Quiet line of affiliations */}
-            <p className="mt-4 text-[14px] font-normal leading-[1.55] text-[var(--muted)] sm:mt-6 sm:text-[15px] sm:leading-[1.6]">
-              Department of Geography, Institute of Science · Fulbright-Nehru Fellow · President, ISRS Varanasi
+            {/* Quiet line of affiliations (clickable) */}
+            <p className="mt-4 text-[14px] font-normal leading-[1.55] text-[var(--muted)] sm:mt-5 sm:text-[15px] sm:leading-[1.6]">
+              <a
+                href="https://www.bhu.ac.in/site/FacultyProfile/1_152?FA001449"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-editorial text-[var(--muted)] hover:text-[var(--accent)]"
+              >
+                Department of Geography, Institute of Science
+              </a>
+              {' · '}
+              <a
+                href="https://www.usief.org.in/scholar-profile/scholarprofiledetails.aspx?fellowid=12904"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-editorial text-[var(--muted)] hover:text-[var(--accent)]"
+              >
+                Fulbright-Nehru Fellow
+              </a>
+              {' · '}
+              <a
+                href="https://www.isrs-india.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-editorial text-[var(--muted)] hover:text-[var(--accent)]"
+              >
+                President, ISRS Varanasi
+              </a>
+            </p>
+
+            {/* Google Scholar clickable research interest links */}
+            <p className="mt-2.5 text-[14px] font-normal leading-[1.6] text-[var(--muted)] sm:text-[15px]">
+              {SCHOLAR_INTERESTS.map((interest, idx) => (
+                <span key={interest.label}>
+                  {idx > 0 && ' · '}
+                  <a
+                    href={interest.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-editorial"
+                  >
+                    {interest.label}
+                  </a>
+                </span>
+              ))}
             </p>
 
             {/* Actions: solid green Publications button + underlined text links */}
