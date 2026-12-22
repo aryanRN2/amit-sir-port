@@ -1,19 +1,21 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
+import type { PageRoute } from '../App';
 
 interface NavbarProps {
-  activeSection: string;
+  currentRoute: PageRoute;
+  onNavigate: (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-const NAV_ITEMS = [
-  { id: 'research', label: 'Research' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'publications', label: 'Publications' },
-  { id: 'teaching', label: 'Teaching' },
-  { id: 'awards', label: 'Awards' },
-  { id: 'contact', label: 'Contact' },
+const NAV_ITEMS: { path: PageRoute; label: string }[] = [
+  { path: '/research', label: 'Research' },
+  { path: '/projects', label: 'Projects' },
+  { path: '/publications', label: 'Publications' },
+  { path: '/teaching', label: 'Teaching' },
+  { path: '/awards', label: 'Awards' },
+  { path: '/contact', label: 'Contact' },
 ];
 
-export function Navbar({ activeSection }: NavbarProps) {
+export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -27,7 +29,12 @@ export function Navbar({ activeSection }: NavbarProps) {
 
       <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5 sm:px-8">
         <a
-          href="#top"
+          href="/"
+          onClick={(e) => {
+            setMenuOpen(false);
+            onNavigate('/')(e);
+          }}
+          aria-current={currentRoute === '/' ? 'page' : undefined}
           className="shrink-0 text-[16px] font-medium tracking-[-0.01em] text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
         >
           Prof. Amit Kumar
@@ -36,12 +43,13 @@ export function Navbar({ activeSection }: NavbarProps) {
         <div className="flex items-center gap-2 sm:gap-5">
           <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
             {NAV_ITEMS.map((item) => {
-              const active = activeSection === item.id;
+              const active = currentRoute === item.path;
               return (
                 <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={active ? 'location' : undefined}
+                  key={item.path}
+                  href={item.path}
+                  onClick={onNavigate(item.path)}
+                  aria-current={active ? 'page' : undefined}
                   className={`inline-flex min-h-[44px] items-center text-[15px] font-normal transition-colors ${
                     active
                       ? 'text-[var(--accent)] underline decoration-[var(--accent)] decoration-1 underline-offset-[6px]'
@@ -75,13 +83,16 @@ export function Navbar({ activeSection }: NavbarProps) {
         >
           <div className="mx-auto flex max-w-[1120px] flex-col divide-y divide-[var(--rule)] px-5 sm:px-8">
             {NAV_ITEMS.map((item) => {
-              const active = activeSection === item.id;
+              const active = currentRoute === item.path;
               return (
                 <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  onClick={() => setMenuOpen(false)}
-                  aria-current={active ? 'location' : undefined}
+                  key={item.path}
+                  href={item.path}
+                  onClick={(e) => {
+                    setMenuOpen(false);
+                    onNavigate(item.path)(e);
+                  }}
+                  aria-current={active ? 'page' : undefined}
                   className={`flex min-h-[44px] items-center text-[16px] font-normal transition-colors ${
                     active ? 'text-[var(--accent)] underline underline-offset-4' : 'text-[var(--ink)] hover:text-[var(--accent)]'
                   }`}

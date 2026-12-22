@@ -1,5 +1,3 @@
-export type ThemeMode = 'light' | 'dark';
-
 export interface ExternalLinkItem {
   label: string;
   value?: string;

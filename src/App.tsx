@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { AwardsSection } from './components/AwardsSection';
 import { BooksEditorialSection } from './components/BooksEditorialSection';
@@ -12,123 +12,114 @@ import { PublicationsSection } from './components/PublicationsSection';
 import { ResearchSection } from './components/ResearchSection';
 import { TeachingSection } from './components/TeachingSection';
 
-const OBSERVED_SECTIONS = [
-  'about',
-  'research',
-  'metrics',
-  'projects',
-  'publications',
-  'editorial',
-  'teaching',
-  'awards',
-  'contact',
-];
+export type PageRoute =
+  | '/'
+  | '/research'
+  | '/projects'
+  | '/publications'
+  | '/teaching'
+  | '/awards'
+  | '/contact';
 
-const NAV_SECTION_IDS = new Set([
-  'research',
-  'projects',
-  'publications',
-  'teaching',
-  'awards',
-  'contact',
+const VALID_ROUTES = new Set<PageRoute>([
+  '/',
+  '/research',
+  '/projects',
+  '/publications',
+  '/teaching',
+  '/awards',
+  '/contact',
 ]);
 
-const SECTION_TO_NAV: Record<string, string> = {
-  about: '',
-  research: 'research',
-  metrics: 'research',
-  projects: 'projects',
-  publications: 'publications',
-  editorial: 'publications',
-  teaching: 'teaching',
-  awards: 'awards',
-  contact: 'contact',
+const PAGE_TITLES: Record<PageRoute, string> = {
+  '/': 'Prof. Amit Kumar — Department of Geography, Banaras Hindu University',
+  '/research': 'Research & Impact — Prof. Amit Kumar, BHU',
+  '/projects': 'Funded Projects — Prof. Amit Kumar, BHU',
+  '/publications': 'Publications & Books — Prof. Amit Kumar, BHU',
+  '/teaching': 'Teaching & Supervision — Prof. Amit Kumar, BHU',
+  '/awards': 'Awards & Fellowships — Prof. Amit Kumar, BHU',
+  '/contact': 'Contact — Prof. Amit Kumar, BHU',
 };
 
+function resolveRoute(pathname: string, hash: string): PageRoute {
+  const cleanHash = hash.replace('#', '');
+  if (cleanHash && VALID_ROUTES.has(`/${cleanHash}` as PageRoute)) {
+    return `/${cleanHash}` as PageRoute;
+  }
+  const normalized = pathname.length > 1 && pathname.endsWith('/')
+    ? pathname.slice(0, -1)
+    : pathname;
+  if (VALID_ROUTES.has(normalized as PageRoute)) {
+    return normalized as PageRoute;
+  }
+  return '/';
+}
+
 export default function App() {
-  const [activeSection, setActiveSection] = useState<string>('');
+  const [route, setRoute] = useState<PageRoute>(() =>
+    resolveRoute(window.location.pathname, window.location.hash)
+  );
 
   useEffect(() => {
-    let allowHashClear = !window.location.hash;
+    document.title = PAGE_TITLES[route];
+  }, [route]);
 
-    const syncSectionAndHash = () => {
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-      let visibleId = '';
-
-      if (atBottom) {
-        visibleId = 'contact';
-      } else if (window.scrollY >= 240) {
-        for (const id of OBSERVED_SECTIONS) {
-          const el = document.getElementById(id);
-          if (el && el.getBoundingClientRect().top <= 180) {
-            visibleId = id;
-          }
-        }
-      }
-
-      if (visibleId) allowHashClear = true;
-
-      const nextNav = visibleId ? (SECTION_TO_NAV[visibleId] ?? '') : '';
-      setActiveSection(nextNav);
-
-      if (!allowHashClear && !visibleId) return;
-
-      const targetHash = visibleId && NAV_SECTION_IDS.has(visibleId)
-        ? `#${visibleId}`
-        : nextNav
-          ? `#${nextNav}`
-          : '';
-
-      const currentHash = window.location.hash;
-      if (targetHash !== currentHash) {
-        const nextUrl = targetHash
-          ? `${window.location.pathname}${window.location.search}${targetHash}`
-          : `${window.location.pathname}${window.location.search}`;
-        window.history.replaceState(null, '', nextUrl);
-      }
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(resolveRoute(window.location.pathname, window.location.hash));
+      window.scrollTo({ top: 0 });
     };
-
-    const onHashChange = () => {
-      const id = window.location.hash.replace('#', '');
-      if (NAV_SECTION_IDS.has(id)) {
-        allowHashClear = true;
-        setActiveSection(id);
-      } else if (!id || id === 'top' || id === 'about') {
-        setActiveSection('');
-      }
-    };
-
-    const initialHash = window.location.hash.replace('#', '');
-    if (NAV_SECTION_IDS.has(initialHash)) {
-      setActiveSection(initialHash);
-    } else {
-      syncSectionAndHash();
-    }
-
-    window.addEventListener('scroll', syncSectionAndHash, { passive: true });
-    window.addEventListener('hashchange', onHashChange);
-    return () => {
-      window.removeEventListener('scroll', syncSectionAndHash);
-      window.removeEventListener('hashchange', onHashChange);
-    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Navbar activeSection={activeSection} />
+  const navigate = (path: PageRoute) => {
+    if (path !== route) {
+      window.history.pushState(null, '', path);
+      setRoute(path);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
-      <main id="main-content">
-        <Hero />
-        <AboutSection />
-        <ResearchSection />
-        <MetricsCharts />
-        <ProjectsSection />
-        <PublicationsSection />
-        <BooksEditorialSection />
-        <TeachingSection />
-        <AwardsSection />
-        <ContactSection />
+  const handleLinkClick = (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(path);
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
+      <Navbar currentRoute={route} onNavigate={handleLinkClick} />
+
+      <main id="main-content" className="flex-1">
+        {route === '/' && (
+          <>
+            <Hero onNavigate={handleLinkClick} />
+            <AboutSection />
+          </>
+        )}
+
+        {route === '/research' && (
+          <>
+            <ResearchSection />
+            <MetricsCharts />
+          </>
+        )}
+
+        {route === '/projects' && <ProjectsSection />}
+
+        {route === '/publications' && (
+          <>
+            <PublicationsSection />
+            <BooksEditorialSection />
+          </>
+        )}
+
+        {route === '/teaching' && <TeachingSection onNavigate={handleLinkClick} />}
+
+        {route === '/awards' && <AwardsSection />}
+
+        {route === '/contact' && <ContactSection />}
       </main>
 
       <Footer />

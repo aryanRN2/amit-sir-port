@@ -1,5 +1,10 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
+import type { PageRoute } from '../App';
 import { PROFILE } from '../data/profile';
+
+interface HeroProps {
+  onNavigate: (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => void;
+}
 
 interface ResearcherIdRow {
   key: string;
@@ -82,7 +87,7 @@ const RESEARCHER_IDS: ResearcherIdRow[] = [
   },
 ];
 
-export function Hero() {
+export function Hero({ onNavigate }: HeroProps) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const handleCopy = async (key: string, value: string) => {
@@ -131,7 +136,8 @@ export function Hero() {
               className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-normal"
             >
               <a
-                href="#publications"
+                href="/publications"
+                onClick={onNavigate('/publications')}
                 className="inline-flex min-h-[44px] items-center bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
               >
                 Publications

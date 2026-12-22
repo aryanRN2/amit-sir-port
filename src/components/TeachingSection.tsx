@@ -1,7 +1,13 @@
+import type { MouseEvent } from 'react';
+import type { PageRoute } from '../App';
 import { ADMIN_AND_ADVISORY, THESIS_SUPERVISION } from '../data/career';
 import { COURSES_TAUGHT, PROSPECTIVE_RESEARCH_THEMES } from '../data/teaching';
 
-export function TeachingSection() {
+interface TeachingSectionProps {
+  onNavigate: (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => void;
+}
+
+export function TeachingSection({ onNavigate }: TeachingSectionProps) {
   return (
     <section id="teaching" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
       <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
@@ -81,7 +87,8 @@ export function TeachingSection() {
               ))}
             </ul>
             <a
-              href="#contact"
+              href="/contact"
+              onClick={onNavigate('/contact')}
               className="link-editorial mt-4 inline-flex min-h-[44px] items-center text-[15px] font-normal"
             >
               Inquire about supervision
