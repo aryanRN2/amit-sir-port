@@ -102,7 +102,7 @@ export function Hero({ onNavigate }: HeroProps) {
 
   return (
     <section id="top" className="border-b border-[var(--rule)]">
-      <div className="mx-auto max-w-[1120px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
+      <div className="mx-auto max-w-[1120px] px-4 pb-12 pt-8 sm:px-8 sm:pb-16 sm:pt-12">
         {/* Hero: Name, position, research statement + plain portrait aligned to top of name */}
         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-8">
@@ -133,7 +133,7 @@ export function Hero({ onNavigate }: HeroProps) {
             {/* Actions: solid green Publications button + underlined text links */}
             <nav
               aria-label="Profile links"
-              className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-normal"
+              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] font-normal sm:gap-x-6 sm:gap-y-3"
             >
               <a
                 href="/publications"
@@ -187,7 +187,7 @@ export function Hero({ onNavigate }: HeroProps) {
             <img
               src={PROFILE.photoUrl}
               alt="Portrait of Prof. Amit Kumar"
-              className="block aspect-[4/5] w-full max-w-[200px] object-cover object-top sm:max-w-[220px]"
+              className="block aspect-[4/5] w-full max-w-[168px] object-cover object-top sm:max-w-[200px] md:max-w-[220px]"
             />
           </div>
         </div>
@@ -200,17 +200,17 @@ export function Hero({ onNavigate }: HeroProps) {
           {PROFILE.highlights.map((item, idx) => (
             <div
               key={item.label}
-              className={`py-5 pr-4 ${
+              className={`min-w-0 py-4 pr-3 sm:py-5 sm:pr-4 ${
                 idx >= 2 ? 'border-t border-[var(--rule)] lg:border-t-0' : ''
               } ${idx === 2 ? 'sm:border-t-0' : ''} ${
-                idx % 2 === 1 ? 'border-l border-[var(--rule)] pl-4 sm:border-l-0 sm:pl-0' : ''
+                idx % 2 === 1 ? 'border-l border-[var(--rule)] pl-3 sm:border-l-0 sm:pl-0' : ''
               } ${
                 idx % 3 !== 0 ? 'sm:border-l sm:border-[var(--rule)] sm:pl-4' : 'sm:border-l-0 sm:pl-0'
               } ${
                 idx > 0 ? 'lg:border-l lg:border-[var(--rule)] lg:pl-4' : 'lg:border-l-0 lg:pl-0'
               }`}
             >
-              <div className="whitespace-nowrap tabular-nums text-[24px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
+              <div className="whitespace-nowrap tabular-nums text-[22px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
                 {item.value}
               </div>
               <div className="label-mono mt-2.5" style={{ letterSpacing: '0.05em' }}>
@@ -231,23 +231,23 @@ export function Hero({ onNavigate }: HeroProps) {
             {RESEARCHER_IDS.map((row) => (
               <div
                 key={row.key}
-                className="flex flex-wrap items-center justify-between gap-x-4 border-b border-[var(--rule)] py-1"
+                className="flex flex-col gap-0.5 border-b border-[var(--rule)] py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4 sm:py-1"
               >
-                <dt className="text-[15px] font-normal text-[var(--muted)]">
+                <dt className="text-[14px] font-normal text-[var(--muted)] sm:text-[15px]">
                   {row.label}
                 </dt>
-                <dd className="flex items-center gap-2">
+                <dd className="flex min-w-0 items-center justify-between gap-2 sm:justify-end">
                   {row.url ? (
                     <a
                       href={row.url}
                       target={row.url.startsWith('mailto:') ? undefined : '_blank'}
                       rel={row.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-                      className="link-editorial font-mono text-[13px] font-normal tabular-nums"
+                      className="link-editorial min-w-0 break-all font-mono text-[13px] font-normal tabular-nums sm:break-normal"
                     >
                       {row.value}
                     </a>
                   ) : (
-                    <span className="font-mono text-[13px] font-normal tabular-nums text-[var(--ink)]">
+                    <span className="min-w-0 break-all font-mono text-[13px] font-normal tabular-nums text-[var(--ink)] sm:break-normal">
                       {row.value}
                     </span>
                   )}

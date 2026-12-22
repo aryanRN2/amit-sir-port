@@ -10,8 +10,8 @@ interface TeachingSectionProps {
 
 export function TeachingSection({ onNavigate }: TeachingSectionProps) {
   return (
-    <section id="teaching" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="teaching" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <p className="label-mono">Mentorship, Courses &amp; Governance</p>
         <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
           Teaching, Doctoral Supervision &amp; Administration
@@ -46,7 +46,27 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
             <h3 className="label-mono mb-6">
               Awarded Doctoral (Ph.D.) Theses ({THESIS_SUPERVISION.length})
             </h3>
-            <div className="overflow-x-auto" role="region" aria-label="Doctoral theses table" tabIndex={0}>
+            {/* Stacked mobile list (zero horizontal scrolling on phones) */}
+            <ol className="divide-y divide-[var(--rule)] border-y border-[var(--rule)] md:hidden">
+              {THESIS_SUPERVISION.map((t) => (
+                <li key={`${t.name}-${t.year}-m`} className="py-5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-[16px] font-medium text-[var(--ink)]">{t.name}</span>
+                    <span className="shrink-0 font-mono text-[13px] tabular-nums text-[var(--muted)]">{t.year}</span>
+                  </div>
+                  <p className="mt-2 text-[15px] font-light leading-[1.55] text-[var(--ink)]">{t.title}</p>
+                  <div className="mt-2.5 flex items-start gap-2.5 text-[14px] font-normal text-[var(--muted)]">
+                    <span className="mt-0.5 shrink-0">
+                      <OrgLogo name={t.institution} size="sm" />
+                    </span>
+                    <span>{t.institution}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto md:block" role="region" aria-label="Doctoral theses table" tabIndex={0}>
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[var(--rule)]">

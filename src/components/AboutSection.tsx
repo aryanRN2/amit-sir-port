@@ -4,8 +4,8 @@ import { OrgLogo } from './OrgLogo';
 
 export function AboutSection() {
   return (
-    <section id="about" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="about" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
             <p className="label-mono">Biography &amp; Career</p>
@@ -100,9 +100,11 @@ export function AboutSection() {
                     key={m.organization}
                     className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
                   >
-                    <span className="flex items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]">
-                      <OrgLogo name={m.organization} size="sm" />
-                      <span>{m.organization}</span>
+                    <span className="flex min-w-0 items-start gap-2.5 text-[15px] font-normal text-[var(--ink)] sm:items-center">
+                      <span className="mt-0.5 shrink-0 sm:mt-0">
+                        <OrgLogo name={m.organization} size="sm" />
+                      </span>
+                      <span className="min-w-0">{m.organization}</span>
                     </span>
                     <span className="shrink-0 font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
                       {m.role} · {m.since}

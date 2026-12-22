@@ -45,8 +45,8 @@ export function MetricsCharts() {
   const maxCoauthor = TOP_COAUTHORS[0]?.count || 1;
 
   return (
-    <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-8 sm:flex-row sm:items-end">
           <div>
             <p className="label-mono">Scholarly Trajectory</p>
@@ -69,13 +69,15 @@ export function MetricsCharts() {
                 Bars: Citations · Line: Works
               </span>
             </div>
-            <div className="h-72 w-full">
+            <div className="h-64 w-full sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={YEARLY_METRICS} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
+                <ComposedChart data={YEARLY_METRICS} margin={{ top: 8, right: 4, left: -14, bottom: 0 }}>
                   <CartesianGrid stroke={rule} vertical={false} />
                   <XAxis
                     dataKey="year"
-                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    minTickGap={18}
+                    interval="preserveStartEnd"
+                    tick={{ fill: muted, fontSize: 12, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={{ stroke: rule }}
                     tickLine={false}
                   />
@@ -178,11 +180,11 @@ export function MetricsCharts() {
             <h3 className="label-mono mb-6">Frequent Collaborators (OpenAlex Co-authors)</h3>
             <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_COAUTHORS.slice(0, 10).map((c) => (
-                <li key={c.name} className="grid grid-cols-12 items-center gap-4 py-2.5">
-                  <span className="col-span-6 truncate text-[15px] font-normal text-[var(--ink)]">
+                <li key={c.name} className="grid grid-cols-12 items-center gap-3 py-2.5 sm:gap-4">
+                  <span className="col-span-7 truncate text-[15px] font-normal text-[var(--ink)] sm:col-span-6">
                     {c.name}
                   </span>
-                  <div className="col-span-4 h-px bg-[var(--rule)]">
+                  <div className="col-span-3 h-px bg-[var(--rule)] sm:col-span-4">
                     <div
                       className="h-[2px] -translate-y-[0.5px] bg-[var(--accent)]"
                       style={{ width: `${Math.max(8, (c.count / maxCoauthor) * 100)}%` }}

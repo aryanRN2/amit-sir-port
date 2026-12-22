@@ -27,7 +27,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-8">
         <a
           href="/"
           onClick={(e) => {

@@ -10,8 +10,8 @@ export function BooksEditorialSection() {
   const shownCount = TOP_PEER_REVIEW_VENUES.slice(0, 8).reduce((s, v) => s + v.count, 0);
 
   return (
-    <section id="editorial" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="editorial" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <p className="label-mono">Scholarly Leadership</p>
         <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
           Edited Books, Editorial Boards &amp; Peer Review

@@ -15,8 +15,8 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-20 py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="contact" className="scroll-mt-20 py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
             <p className="label-mono">Correspondence</p>
@@ -39,11 +39,11 @@ export function ContactSection() {
             <div className="border-t border-[var(--rule)] pt-5">
               <h3 className="label-mono mb-3">Email</h3>
               <ul className="divide-y divide-[var(--rule)]">
-                <li className="flex flex-wrap items-center justify-between gap-4 py-1">
-                  <div className="flex flex-wrap items-baseline gap-3">
+                <li className="flex items-center justify-between gap-2 py-1">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <a
                       href={`mailto:${PROFILE.primaryEmail}`}
-                      className="link-editorial inline-flex min-h-[44px] items-center font-mono text-[15px] font-normal"
+                      className="link-editorial inline-flex min-h-[44px] min-w-0 items-center break-all font-mono text-[15px] font-normal sm:break-normal"
                     >
                       {PROFILE.primaryEmail}
                     </a>
@@ -58,11 +58,11 @@ export function ContactSection() {
                   </button>
                 </li>
                 {PROFILE.secondaryEmails.map((s) => (
-                  <li key={s.email} className="flex flex-wrap items-center justify-between gap-4 py-1">
-                    <div className="flex flex-wrap items-baseline gap-3">
+                  <li key={s.email} className="flex items-center justify-between gap-2 py-1">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
                       <a
                         href={`mailto:${s.email}`}
-                        className="link-editorial inline-flex min-h-[44px] items-center font-mono text-[15px] font-normal"
+                        className="link-editorial inline-flex min-h-[44px] min-w-0 items-center break-all font-mono text-[15px] font-normal sm:break-normal"
                       >
                         {s.email}
                       </a>
@@ -86,7 +86,7 @@ export function ContactSection() {
                 {PROFILE.links.map((link, idx) => (
                   <li
                     key={link.label}
-                    className={`flex items-baseline justify-between gap-4 border-b border-[var(--rule)] py-3 ${
+                    className={`flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-[var(--rule)] py-3 ${
                       idx === PROFILE.links.length - 1 ? 'sm:col-span-2' : ''
                     }`}
                   >

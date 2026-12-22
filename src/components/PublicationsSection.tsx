@@ -118,8 +118,8 @@ export function PublicationsSection() {
   };
 
   return (
-    <section id="publications" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="publications" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="label-mono">Complete Catalog</p>
@@ -139,7 +139,7 @@ export function PublicationsSection() {
 
         {/* Type filter tabs */}
         <div
-          className="no-scrollbar mt-10 flex gap-6 overflow-x-auto border-b border-[var(--rule)]"
+          className="no-scrollbar mt-8 flex gap-5 overflow-x-auto border-b border-[var(--rule)] pr-4 sm:mt-10 sm:gap-6"
           role="tablist"
           aria-label="Filter publications by type"
         >
@@ -189,7 +189,7 @@ export function PublicationsSection() {
                 setVisibleCount(PAGE_SIZE);
               }}
               placeholder="Title, journal, author, DOI, or PNAS…"
-              className="mt-2 h-11 w-full rounded-none border-b border-[var(--rule)] bg-transparent text-[15px] font-normal text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-2 h-11 w-full rounded-none border-b border-[var(--rule)] bg-transparent text-[16px] font-normal text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none sm:text-[15px]"
             />
           </div>
 
@@ -204,7 +204,7 @@ export function PublicationsSection() {
                 setYearFilter(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[15px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[16px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:text-[15px]"
             >
               <option value="all">All years</option>
               {years.map((y) => (
@@ -223,7 +223,7 @@ export function PublicationsSection() {
               id="pub-sort-select"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[15px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[16px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none sm:text-[15px]"
             >
               <option value="cited">Most cited</option>
               <option value="newest">Newest</option>

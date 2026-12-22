@@ -19,8 +19,8 @@ export function ProjectsSection() {
   }, [selectedAgency]);
 
   return (
-    <section id="projects" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+    <section id="projects" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-6 pb-8 lg:flex-row lg:items-end">
           <div>
             <p className="label-mono">Sponsored Research</p>

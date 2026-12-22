@@ -23,23 +23,26 @@
   scrollbar-color: #C7C7C2 transparent;
 }
 
-html {
-  background-color: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
-}
-
 body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 17px;
   line-height: 1.65;
+  overflow-x: clip;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,8 +2,8 @@ import { PROFILE } from '../data/profile';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--rule)] py-12 text-[15px] font-normal text-[var(--muted)]">
-      <div className="mx-auto flex max-w-[1120px] flex-col justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-8">
+    <footer className="border-t border-[var(--rule)] py-10 text-[15px] font-normal text-[var(--muted)] sm:py-12">
+      <div className="mx-auto flex max-w-[1120px] flex-col justify-between gap-6 px-4 sm:flex-row sm:items-end sm:px-8">
         <div>
           <p className="text-[var(--ink)]">
             © {new Date().getFullYear()} {PROFILE.honorific} {PROFILE.name} · {PROFILE.department}, {PROFILE.university}.
