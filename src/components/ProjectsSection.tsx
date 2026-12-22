@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { RESEARCH_PROJECTS } from '../data/research';
 import type { FundingAgencyKey } from '../types';
 import { OrgLogo } from './OrgLogo';
@@ -12,11 +13,16 @@ const AGENCY_FILTERS: { key: 'ALL' | FundingAgencyKey; label: string }[] = [
 
 export function ProjectsSection() {
   const [selectedAgency, setSelectedAgency] = useState<'ALL' | FundingAgencyKey>('ALL');
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const filtered = useMemo(() => {
     if (selectedAgency === 'ALL') return RESEARCH_PROJECTS;
     return RESEARCH_PROJECTS.filter((p) => p.agencyKey === selectedAgency);
   }, [selectedAgency]);
+
+  const toggleProject = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="projects" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
@@ -52,44 +58,76 @@ export function ProjectsSection() {
         </div>
 
         <ol className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
-          {filtered.map((project) => (
-            <li
-              key={project.id}
-              className="grid grid-cols-1 gap-3 py-7 md:grid-cols-12 md:gap-8"
-            >
-              <div className="flex flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1 md:col-span-3 md:flex-col md:justify-start md:gap-1.5">
-                <span className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
-                  {project.period}
-                </span>
-                <span className="font-mono text-[13px] uppercase tracking-[0.04em] text-[var(--muted)]">
-                  {project.agencyKey} · {project.status}
-                </span>
-                {project.amount && (
-                  <span className="font-mono text-[15px] font-normal tabular-nums text-[var(--ink)] md:mt-1">
-                    {project.amount}
-                  </span>
-                )}
-              </div>
+          {filtered.map((project) => {
+            const isOpen = Boolean(expandedIds[project.id]);
+            const panelId = `project-details-${project.id}`;
 
-              <div className="md:col-span-9">
-                <h3 className="text-[18px] font-medium leading-[1.4] text-[var(--ink)]">
-                  {project.title}
-                </h3>
-                <p className="mt-2 flex items-start gap-2.5 text-[15px] font-normal text-[var(--muted)] sm:items-center">
-                  <span className="mt-0.5 shrink-0 sm:mt-0">
-                    <OrgLogo name={project.agency} size="sm" />
-                  </span>
-                  <span className="min-w-0">{project.agency}</span>
-                </p>
-                <p className="mt-2.5 max-w-[60ch] text-[17px] font-light leading-[1.6] text-[var(--ink)]">
-                  {project.summary}
-                </p>
-                <p className="mt-2.5 font-mono text-[13px] text-[var(--muted)]">
-                  {project.tags.join(' · ')}
-                </p>
-              </div>
-            </li>
-          ))}
+            return (
+              <li key={project.id}>
+                <button
+                  type="button"
+                  onClick={() => toggleProject(project.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="group grid w-full cursor-pointer grid-cols-1 gap-2 py-5 text-left transition-colors md:grid-cols-12 md:items-baseline md:gap-8"
+                >
+                  <div className="flex flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1 md:col-span-3 md:flex-col md:justify-start md:gap-1">
+                    <span className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
+                      {project.period}
+                    </span>
+                    <div className="flex items-baseline gap-3 md:flex-col md:gap-1">
+                      <span className="font-mono text-[13px] uppercase tracking-[0.04em] text-[var(--muted)]">
+                        {project.agencyKey} · {project.status}
+                      </span>
+                      {project.amount && (
+                        <span className="font-mono text-[15px] font-normal tabular-nums text-[var(--ink)]">
+                          {project.amount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-4 md:col-span-9">
+                    <h3 className="text-[17px] font-medium leading-[1.4] text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-[18px]">
+                      {project.title}
+                    </h3>
+                    <ChevronDown
+                      className={`mt-1 h-4 w-4 shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:text-[var(--accent)] ${
+                        isOpen ? 'rotate-180 text-[var(--accent)]' : ''
+                      }`}
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div
+                    id={panelId}
+                    className="grid grid-cols-1 pb-6 md:grid-cols-12 md:gap-8"
+                  >
+                    <div className="hidden md:col-span-3 md:block" />
+                    <div className="md:col-span-9">
+                      <p className="flex items-start gap-2.5 text-[15px] font-normal text-[var(--muted)] sm:items-center">
+                        <span className="mt-0.5 shrink-0 sm:mt-0">
+                          <OrgLogo name={project.agency} size="sm" />
+                        </span>
+                        <span className="min-w-0">
+                          {project.agency} · {project.role}
+                        </span>
+                      </p>
+                      <p className="mt-3 max-w-[60ch] text-[16px] font-light leading-[1.6] text-[var(--ink)] sm:text-[17px]">
+                        {project.summary}
+                      </p>
+                      <p className="mt-3 font-mono text-[13px] text-[var(--muted)]">
+                        {project.tags.join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
