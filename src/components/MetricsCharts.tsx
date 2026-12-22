@@ -17,11 +17,6 @@ import {
   TYPE_BREAKDOWN,
   YEARLY_METRICS,
 } from '../data/publications';
-import type { ThemeMode } from '../types';
-
-interface MetricsChartsProps {
-  theme: ThemeMode;
-}
 
 const TYPE_LABELS: Record<string, string> = {
   article: 'Journal Articles',
@@ -35,13 +30,12 @@ const TYPE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-export function MetricsCharts({ theme }: MetricsChartsProps) {
-  const isDark = theme === 'dark';
-  const ink = isDark ? '#EAEAE6' : '#111111';
-  const muted = isDark ? '#B0B0AA' : '#555555';
-  const rule = isDark ? '#2A2A27' : '#E5E5E2';
-  const accent = isDark ? '#6EA89E' : '#24574F';
-  const tooltipBg = isDark ? '#181816' : '#FAFAF8';
+export function MetricsCharts() {
+  const ink = '#111111';
+  const muted = '#555555';
+  const rule = '#E5E5E2';
+  const accent = '#24574F';
+  const tooltipBg = '#FAFAF8';
 
   const typeData = TYPE_BREAKDOWN.filter((t) => t.count >= 2).map((t) => ({
     name: TYPE_LABELS[t.type] || t.type,

@@ -132,7 +132,7 @@ export function Hero() {
             >
               <a
                 href="#publications"
-                className="inline-flex min-h-[44px] items-center bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90 dark:text-[#111110]"
+                className="inline-flex min-h-[44px] items-center bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
               >
                 Publications
               </a>

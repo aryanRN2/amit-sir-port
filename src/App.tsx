@@ -11,9 +11,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { PublicationsSection } from './components/PublicationsSection';
 import { ResearchSection } from './components/ResearchSection';
 import { TeachingSection } from './components/TeachingSection';
-import type { ThemeMode } from './types';
 
-// All page sections (for accurate scroll-spy mapping into the 6 navbar items)
 const OBSERVED_SECTIONS = [
   'about',
   'research',
@@ -35,7 +33,6 @@ const NAV_SECTION_IDS = new Set([
   'contact',
 ]);
 
-// Map non-nav sections to the nearest preceding nav item so highlight stays aligned
 const SECTION_TO_NAV: Record<string, string> = {
   about: '',
   research: 'research',
@@ -48,45 +45,8 @@ const SECTION_TO_NAV: Record<string, string> = {
   contact: 'contact',
 };
 
-function getInitialTheme(): ThemeMode {
-  try {
-    const saved = localStorage.getItem('theme-preference');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [activeSection, setActiveSection] = useState<string>('');
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    root.style.colorScheme = theme;
-    try {
-      localStorage.setItem('theme-preference', theme);
-    } catch {
-      // ignore storage errors
-    }
-  }, [theme]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e: MediaQueryListEvent) => {
-      try {
-        if (!localStorage.getItem('theme-preference')) {
-          setTheme(e.matches ? 'dark' : 'light');
-        }
-      } catch {
-        setTheme(e.matches ? 'dark' : 'light');
-      }
-    };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
 
   useEffect(() => {
     let allowHashClear = !window.location.hash;
@@ -112,7 +72,6 @@ export default function App() {
       const nextNav = visibleId ? (SECTION_TO_NAV[visibleId] ?? '') : '';
       setActiveSection(nextNav);
 
-      // Keep URL hash matched to the visible section without clobbering initial deep links
       if (!allowHashClear && !visibleId) return;
 
       const targetHash = visibleId && NAV_SECTION_IDS.has(visibleId)
@@ -157,17 +116,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Navbar
-        theme={theme}
-        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-        activeSection={activeSection}
-      />
+      <Navbar activeSection={activeSection} />
 
       <main id="main-content">
         <Hero />
         <AboutSection />
         <ResearchSection />
-        <MetricsCharts theme={theme} />
+        <MetricsCharts />
         <ProjectsSection />
         <PublicationsSection />
         <BooksEditorialSection />

@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -15,7 +13,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #FAFAF8;
   --ink: #111111;
   --muted: #555555;
@@ -23,17 +21,6 @@
   --accent: #24574F;
   accent-color: var(--accent);
   scrollbar-color: #C7C7C2 transparent;
-}
-
-.dark {
-  color-scheme: dark;
-  --bg: #111110;
-  --ink: #EAEAE6;
-  --muted: #B0B0AA;
-  --rule: #2A2A27;
-  --accent: #6EA89E;
-  accent-color: var(--accent);
-  scrollbar-color: #3E3E3A transparent;
 }
 
 html {

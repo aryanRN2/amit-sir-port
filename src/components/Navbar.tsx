@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
-import type { ThemeMode } from '../types';
 
 interface NavbarProps {
-  theme: ThemeMode;
-  onToggleTheme: () => void;
   activeSection: string;
 }
 
@@ -17,7 +13,7 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export function Navbar({ theme, onToggleTheme, activeSection }: NavbarProps) {
+export function Navbar({ activeSection }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -57,20 +53,6 @@ export function Navbar({ theme, onToggleTheme, activeSection }: NavbarProps) {
               );
             })}
           </nav>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-pressed={theme === 'dark'}
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
-            ) : (
-              <Moon className="h-[18px] w-[18px]" strokeWidth={1.6} aria-hidden="true" />
-            )}
-          </button>
 
           <button
             type="button"
