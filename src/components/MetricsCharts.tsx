@@ -35,14 +35,13 @@ const TYPE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-const TYPE_COLORS = ['#0f766e', '#d97706', '#0284c7', '#6366f1', '#14b8a6', '#64748b'];
-
 export function MetricsCharts({ theme }: MetricsChartsProps) {
   const isDark = theme === 'dark';
-  const axisColor = isDark ? '#94a3b8' : '#475569';
-  const gridColor = isDark ? '#1e293b' : '#e2e8f0';
-  const tooltipBg = isDark ? '#0f172a' : '#ffffff';
-  const tooltipBorder = isDark ? '#334155' : '#cbd5e1';
+  const ink = isDark ? '#EAEAE6' : '#111111';
+  const muted = isDark ? '#B0B0AA' : '#555555';
+  const rule = isDark ? '#2A2A27' : '#E5E5E2';
+  const accent = isDark ? '#6EA89E' : '#24574F';
+  const tooltipBg = isDark ? '#181816' : '#FAFAF8';
 
   const typeData = TYPE_BREAKDOWN.filter((t) => t.count >= 2).map((t) => ({
     name: TYPE_LABELS[t.type] || t.type,
@@ -52,65 +51,50 @@ export function MetricsCharts({ theme }: MetricsChartsProps) {
   const maxCoauthor = TOP_COAUTHORS[0]?.count || 1;
 
   return (
-    <section id="metrics" className="border-b border-slate-200/80 py-16 sm:py-20 dark:border-slate-800/80">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-widest text-forest-700 uppercase dark:text-forest-400">
-              Scholarly Impact
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-              Bibliometrics &amp; Citation Trajectory
+    <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-8 sm:flex-row sm:items-end">
+          <div>
+            <p className="label-mono">Scholarly Trajectory</p>
+            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+              Output &amp; Citation Trends
             </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Verified publication and citation analytics sourced directly from OpenAlex (Author{' '}
-              <span className="font-mono text-xs">A5086897047</span>) and linked ORCID records.
-            </p>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              {BIBLIOMETRICS.totalCitations.toLocaleString()} Citations
-            </span>
-            <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              h-index: {BIBLIOMETRICS.hIndex}
-            </span>
-            <span className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-              {BIBLIOMETRICS.oaCount} Open Access
-            </span>
-          </div>
+          <p className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
+            {BIBLIOMETRICS.oaCount} open-access records · OpenAlex A5086897047
+          </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {/* Citations & Works Per Year */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-2 dark:border-slate-800 dark:bg-[#0f1621]">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Citations &amp; Publications by Year (2011–2026)
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Bars: Annual citations · Line: Works published
-                </p>
-              </div>
-              <span className="rounded-full bg-forest-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-forest-800 dark:bg-forest-950 dark:text-forest-300">
-                2-yr mean: {BIBLIOMETRICS.twoYearMeanCitedness}
+        <div className="grid grid-cols-1 gap-12 border-b border-[var(--rule)] py-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-8">
+            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-[17px] font-medium text-[var(--ink)]">
+                Annual Citations &amp; Publications (2011–2026)
+              </h3>
+              <span className="font-mono text-[13px] uppercase tracking-[0.04em] text-[var(--muted)]">
+                Bars: Citations · Line: Works
               </span>
             </div>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={YEARLY_METRICS} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="year" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <ComposedChart data={YEARLY_METRICS} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
+                  <CartesianGrid stroke={rule} vertical={false} />
+                  <XAxis
+                    dataKey="year"
+                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    axisLine={{ stroke: rule }}
+                    tickLine={false}
+                  />
                   <YAxis
                     yAxisId="left"
-                    tick={{ fill: axisColor, fontSize: 11 }}
+                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fill: axisColor, fontSize: 11 }}
+                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -118,51 +102,57 @@ export function MetricsCharts({ theme }: MetricsChartsProps) {
                     separator=": "
                     contentStyle={{
                       backgroundColor: tooltipBg,
-                      border: `1px solid ${tooltipBorder}`,
-                      borderRadius: '10px',
-                      fontSize: '12px',
+                      border: `1px solid ${rule}`,
+                      borderRadius: '0px',
+                      boxShadow: 'none',
+                      color: ink,
+                      fontSize: '13px',
+                      fontFamily: 'Geist Mono, monospace',
                     }}
                   />
                   <Bar
                     yAxisId="left"
                     dataKey="citations"
                     name="Citations"
-                    fill={isDark ? '#14b8a6' : '#0f766e'}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={28}
+                    fill={accent}
+                    maxBarSize={26}
                   />
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="works"
                     name="Works"
-                    stroke={isDark ? '#f59e0b' : '#b45309'}
-                    strokeWidth={2.5}
-                    dot={{ r: 3, fill: isDark ? '#f59e0b' : '#b45309' }}
+                    stroke={ink}
+                    strokeWidth={1.5}
+                    dot={{ r: 2.5, fill: ink }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Output Type Breakdown */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-[#0f1621]">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="lg:col-span-4 lg:border-l lg:border-[var(--rule)] lg:pl-10">
+            <h3 className="mb-1 text-[17px] font-medium text-[var(--ink)]">
               Publication Mix
             </h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-              Breakdown across {BIBLIOMETRICS.totalWorks} OpenAlex records (+2 BHU 2026)
+            <p className="mb-6 text-[15px] font-normal text-[var(--muted)]">
+              {BIBLIOMETRICS.totalWorks} OpenAlex records (+2 BHU 2026)
             </p>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={typeData} layout="vertical" margin={{ top: 0, right: 18, left: 6, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                  <XAxis type="number" tick={{ fill: axisColor, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <BarChart data={typeData} layout="vertical" margin={{ top: 0, right: 16, left: 4, bottom: 0 }}>
+                  <CartesianGrid stroke={rule} horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: muted, fontSize: 13, fontFamily: 'Geist Mono, monospace' }}
+                    axisLine={{ stroke: rule }}
+                    tickLine={false}
+                  />
                   <YAxis
                     type="category"
                     dataKey="name"
-                    width={108}
-                    tick={{ fill: axisColor, fontSize: 11 }}
+                    width={126}
+                    tick={{ fill: muted, fontSize: 13 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -170,14 +160,17 @@ export function MetricsCharts({ theme }: MetricsChartsProps) {
                     separator=": "
                     contentStyle={{
                       backgroundColor: tooltipBg,
-                      border: `1px solid ${tooltipBorder}`,
-                      borderRadius: '10px',
-                      fontSize: '12px',
+                      border: `1px solid ${rule}`,
+                      borderRadius: '0px',
+                      boxShadow: 'none',
+                      color: ink,
+                      fontSize: '13px',
+                      fontFamily: 'Geist Mono, monospace',
                     }}
                   />
-                  <Bar dataKey="count" name="Records" radius={[0, 4, 4, 0]} maxBarSize={20}>
+                  <Bar dataKey="count" name="Records" maxBarSize={18}>
                     {typeData.map((_, i) => (
-                      <Cell key={i} fill={TYPE_COLORS[i % TYPE_COLORS.length]} />
+                      <Cell key={i} fill={i === 0 ? accent : i === 1 ? ink : muted} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -186,57 +179,46 @@ export function MetricsCharts({ theme }: MetricsChartsProps) {
           </div>
         </div>
 
-        {/* Co-authors & Top Venues */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-[#0f1621]">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Frequent Research Collaborators
-            </h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-              Top co-authors by shared OpenAlex publications
-            </p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-12 pt-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6">
+            <h3 className="label-mono mb-6">Frequent Collaborators (OpenAlex Co-authors)</h3>
+            <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_COAUTHORS.slice(0, 10).map((c) => (
-                <div key={c.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="truncate font-medium text-slate-800 dark:text-slate-200">
-                      {c.name}
-                    </span>
-                    <span className="ml-2 font-mono text-[11px] font-semibold text-forest-700 dark:text-forest-400">
-                      {c.count}
-                    </span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <li key={c.name} className="grid grid-cols-12 items-center gap-4 py-2.5">
+                  <span className="col-span-6 truncate text-[15px] font-normal text-[var(--ink)]">
+                    {c.name}
+                  </span>
+                  <div className="col-span-4 h-px bg-[var(--rule)]">
                     <div
-                      className="h-full rounded-full bg-forest-600 dark:bg-forest-400"
+                      className="h-[2px] -translate-y-[0.5px] bg-[var(--accent)]"
                       style={{ width: `${Math.max(8, (c.count / maxCoauthor) * 100)}%` }}
                     />
                   </div>
-                </div>
+                  <span className="col-span-2 text-right font-mono text-[13px] tabular-nums text-[var(--muted)]">
+                    {c.count}
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-[#0f1621]">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Recurring Journals &amp; Proceedings
-            </h3>
-            <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-              Frequently published peer-reviewed outlets
-            </p>
-            <div className="flex flex-wrap gap-2">
+          <div className="lg:col-span-6 lg:border-l lg:border-[var(--rule)] lg:pl-10">
+            <h3 className="label-mono mb-6">Recurring Journals &amp; Proceedings</h3>
+            <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_VENUES.map((v) => (
-                <span
+                <li
                   key={v.name}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-300"
+                  className="flex items-baseline justify-between gap-4 py-2.5"
                 >
-                  <span>{v.name}</span>
-                  <span className="rounded bg-forest-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-forest-800 dark:bg-forest-950 dark:text-forest-300">
+                  <span className="text-[15px] font-normal text-[var(--ink)]">
+                    {v.name}
+                  </span>
+                  <span className="shrink-0 font-mono text-[13px] tabular-nums text-[var(--muted)]">
                     {v.count}
                   </span>
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>

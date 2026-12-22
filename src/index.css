@@ -3,41 +3,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-forest-50: #f0fdf9;
-  --color-forest-100: #ccfbef;
-  --color-forest-200: #99f6e0;
-  --color-forest-300: #5eead4;
-  --color-forest-400: #2dd4bf;
-  --color-forest-500: #14b8a6;
-  --color-forest-600: #0d9488;
-  --color-forest-700: #0f766e;
-  --color-forest-800: #115e59;
-  --color-forest-900: #134e4a;
-  --color-forest-950: #042f2e;
-
-  --color-saffron-400: #fbbf24;
-  --color-saffron-500: #f59e0b;
-  --color-saffron-600: #d97706;
-  --color-saffron-700: #b45309;
+  --color-ink: var(--ink);
+  --color-paper: var(--bg);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
 }
 
 :root {
   color-scheme: light dark;
-  scrollbar-color: #94a3b8 transparent;
+  --bg: #FAFAF8;
+  --ink: #111111;
+  --muted: #555555;
+  --rule: #E5E5E2;
+  --accent: #24574F;
+  accent-color: var(--accent);
+  scrollbar-color: #C7C7C2 transparent;
 }
 
 .dark {
   color-scheme: dark;
-  scrollbar-color: #475569 transparent;
+  --bg: #111110;
+  --ink: #EAEAE6;
+  --muted: #B0B0AA;
+  --rule: #2A2A27;
+  --accent: #6EA89E;
+  accent-color: var(--accent);
+  scrollbar-color: #3E3E3A transparent;
 }
 
 html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -46,22 +61,42 @@ html {
   }
 }
 
-.bg-topo-pattern {
-  background-image:
-    radial-gradient(circle at 18% 12%, color-mix(in srgb, #0f766e 9%, transparent) 0%, transparent 45%),
-    radial-gradient(circle at 86% 24%, color-mix(in srgb, #d97706 7%, transparent) 0%, transparent 40%),
-    linear-gradient(to right, color-mix(in srgb, #64748b 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, #64748b 6%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+/* Visible accessible keyboard focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.dark .bg-topo-pattern {
-  background-image:
-    radial-gradient(circle at 18% 12%, color-mix(in srgb, #14b8a6 13%, transparent) 0%, transparent 45%),
-    radial-gradient(circle at 86% 24%, color-mix(in srgb, #f59e0b 9%, transparent) 0%, transparent 40%),
-    linear-gradient(to right, color-mix(in srgb, #94a3b8 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, #94a3b8 6%, transparent) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+/* Editorial typography helpers (labels >= 13px) */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.link-editorial {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 160ms ease, color 160ms ease;
+}
+
+.link-editorial:hover {
+  text-decoration-color: var(--accent);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--rule);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--rule);
 }
 
 .no-scrollbar::-webkit-scrollbar {

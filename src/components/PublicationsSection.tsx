@@ -1,13 +1,4 @@
 import { useMemo, useState } from 'react';
-import {
-  BookOpen,
-  Check,
-  Copy,
-  ExternalLink,
-  Filter,
-  Search,
-  Unlock,
-} from 'lucide-react';
 import { PUBLICATIONS } from '../data/publications';
 import type { PublicationItem } from '../types';
 
@@ -24,9 +15,9 @@ type TypeFilter =
 type SortMode = 'cited' | 'newest' | 'oldest';
 
 const TYPE_TABS: { key: TypeFilter; label: string }[] = [
-  { key: 'all', label: 'All Works' },
-  { key: 'article', label: 'Journal Articles' },
-  { key: 'book-chapter', label: 'Book Chapters' },
+  { key: 'all', label: 'All' },
+  { key: 'article', label: 'Articles' },
+  { key: 'book-chapter', label: 'Chapters' },
   { key: 'review', label: 'Reviews' },
   { key: 'conference-paper', label: 'Conference' },
   { key: 'preprint', label: 'Preprints' },
@@ -35,8 +26,8 @@ const TYPE_TABS: { key: TypeFilter; label: string }[] = [
 ];
 
 const TYPE_LABELS: Record<PublicationItem['type'], string> = {
-  article: 'Journal Article',
-  'book-chapter': 'Book Chapter',
+  article: 'Article',
+  'book-chapter': 'Chapter',
   review: 'Review',
   book: 'Book',
   preprint: 'Preprint',
@@ -44,18 +35,6 @@ const TYPE_LABELS: Record<PublicationItem['type'], string> = {
   dataset: 'Dataset',
   editorial: 'Editorial',
   other: 'Other',
-};
-
-const TYPE_STYLES: Record<PublicationItem['type'], string> = {
-  article: 'bg-forest-50 text-forest-800 dark:bg-forest-950/70 dark:text-forest-300',
-  'book-chapter': 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-  review: 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
-  book: 'bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300',
-  preprint: 'bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300',
-  'conference-paper': 'bg-purple-50 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
-  dataset: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
-  editorial: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  other: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
 };
 
 const PAGE_SIZE = 18;
@@ -67,6 +46,12 @@ function formatCitation(pub: PublicationItem): string {
       : pub.authors.join(', ');
   const doiText = pub.doi ? ` ${pub.doi}` : '';
   return `${authorText} (${pub.year}). ${pub.title}. ${pub.venue}.${doiText}`;
+}
+
+function getPaperUrl(pub: PublicationItem): string {
+  if (pub.oaUrl) return pub.oaUrl;
+  if (pub.doi) return pub.doi;
+  return `https://scholar.google.com/scholar?q=${encodeURIComponent(`${pub.title} ${pub.year || ''}`.trim())}`;
 }
 
 export function PublicationsSection() {
@@ -133,37 +118,28 @@ export function PublicationsSection() {
   };
 
   return (
-    <section
-      id="publications"
-      className="border-b border-slate-200/80 py-16 sm:py-20 dark:border-slate-800/80"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="publications" className="scroll-mt-20 border-b border-[var(--rule)] py-20 sm:py-24">
+      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-widest text-forest-700 uppercase dark:text-forest-400">
-              Complete Indexed Catalog ({PUBLICATIONS.length} Records)
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-              Publications Explorer
+          <div>
+            <p className="label-mono">Complete Catalog</p>
+            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+              Publications
             </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Search, filter, sort by citation impact or year, and copy formatted citations across all indexed journal articles, book chapters, preprints, and datasets.
-            </p>
           </div>
           <a
             href="https://scholar.google.com/citations?user=qR0tCrIAAAAJ&hl=en"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-forest-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-forest-800 dark:bg-forest-700 dark:hover:bg-forest-800"
+            className="link-editorial inline-flex min-h-[44px] shrink-0 items-center text-[15px] font-normal"
           >
-            Open Google Scholar
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            View on Google Scholar
           </a>
         </div>
 
-        {/* Type Tabs (Scrollable single row per modern accessibility best practice) */}
+        {/* Type filter tabs */}
         <div
-          className="no-scrollbar mt-8 flex gap-1.5 overflow-x-auto border-b border-slate-200 pb-0 dark:border-slate-800"
+          className="no-scrollbar mt-10 flex gap-6 overflow-x-auto border-b border-[var(--rule)]"
           role="tablist"
           aria-label="Filter publications by type"
         >
@@ -183,14 +159,14 @@ export function PublicationsSection() {
                   setTypeFilter(tab.key);
                   setVisibleCount(PAGE_SIZE);
                 }}
-                className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                className={`relative inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap text-[15px] font-normal transition-colors ${
                   active
-                    ? 'text-forest-800 after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-forest-700 dark:text-forest-300 dark:after:border-forest-400'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    ? 'text-[var(--accent)] after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-[var(--accent)]'
+                    : 'text-[var(--muted)] hover:text-[var(--accent)]'
                 }`}
               >
-                <span>{tab.label}</span>
-                <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                {tab.label}&nbsp;
+                <span className="font-mono text-[13px] tabular-nums text-[var(--muted)]">
                   {count}
                 </span>
               </button>
@@ -198,15 +174,11 @@ export function PublicationsSection() {
           })}
         </div>
 
-        {/* Search + Filter Controls */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <label htmlFor="pub-search-input" className="sr-only">
-              Search publications
+        {/* Aligned Search, Year, Sort fields + real Open access checkbox */}
+        <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-12 sm:items-end">
+          <div className="flex flex-col sm:col-span-6">
+            <label htmlFor="pub-search-input" className="label-mono block">
+              Search
             </label>
             <input
               id="pub-search-input"
@@ -216,18 +188,14 @@ export function PublicationsSection() {
                 setQuery(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              placeholder="Search title, journal, author, or topic (e.g., PNAS, Himalayan, flood, urban)..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-500/20 dark:border-slate-700 dark:bg-[#0f1621] dark:text-white"
+              placeholder="Title, journal, author, DOI, or PNAS…"
+              className="mt-2 h-11 w-full rounded-none border-b border-[var(--rule)] bg-transparent text-[15px] font-normal text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
-          <div className="relative">
-            <Filter
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <label htmlFor="pub-year-select" className="sr-only">
-              Filter by year
+          <div className="flex flex-col sm:col-span-2">
+            <label htmlFor="pub-year-select" className="label-mono block">
+              Year
             </label>
             <select
               id="pub-year-select"
@@ -236,9 +204,9 @@ export function PublicationsSection() {
                 setYearFilter(e.target.value);
                 setVisibleCount(PAGE_SIZE);
               }}
-              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white py-2.5 pl-8 pr-8 text-sm font-medium text-slate-800 focus:border-forest-600 focus:outline-none dark:border-slate-700 dark:bg-[#0f1621] dark:text-slate-200"
+              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[15px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
             >
-              <option value="all">All Years</option>
+              <option value="all">All years</option>
               {years.map((y) => (
                 <option key={y} value={String(y)}>
                   {y}
@@ -247,45 +215,46 @@ export function PublicationsSection() {
             </select>
           </div>
 
-          <div>
-            <label htmlFor="pub-sort-select" className="sr-only">
-              Sort publications
+          <div className="flex flex-col sm:col-span-2">
+            <label htmlFor="pub-sort-select" className="label-mono block">
+              Sort
             </label>
             <select
               id="pub-sort-select"
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
-              className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-forest-600 focus:outline-none dark:border-slate-700 dark:bg-[#0f1621] dark:text-slate-200"
+              className="mt-2 h-11 w-full cursor-pointer rounded-none border-b border-[var(--rule)] bg-[var(--bg)] text-[15px] font-normal text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
             >
-              <option value="cited">Most Cited</option>
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
+              <option value="cited">Most cited</option>
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
             </select>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setOaOnly((v) => !v);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            aria-pressed={oaOnly}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-              oaOnly
-                ? 'border-emerald-600 bg-emerald-600 text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-500 dark:border-slate-700 dark:bg-[#0f1621] dark:text-slate-300'
-            }`}
-          >
-            <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-            Open Access
-          </button>
+          <div className="flex items-end sm:col-span-2">
+            <label
+              htmlFor="pub-oa-checkbox"
+              className="inline-flex h-11 cursor-pointer items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]"
+            >
+              <input
+                id="pub-oa-checkbox"
+                type="checkbox"
+                checked={oaOnly}
+                onChange={(e) => {
+                  setOaOnly(e.target.checked);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
+              />
+              <span className="whitespace-nowrap">Open access only</span>
+            </label>
+          </div>
         </div>
 
-        {/* Status Bar */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>
-            Showing <strong className="text-slate-900 dark:text-white">{displayed.length}</strong> of{' '}
-            <strong className="text-slate-900 dark:text-white">{filtered.length}</strong> matching publications
+        {/* Status line */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 pb-2 text-[15px] text-[var(--muted)]">
+          <span className="tabular-nums">
+            Showing {displayed.length} of {filtered.length} matching records
           </span>
           {(query || typeFilter !== 'all' || yearFilter !== 'all' || oaOnly) && (
             <button
@@ -297,117 +266,81 @@ export function PublicationsSection() {
                 setOaOnly(false);
                 setVisibleCount(PAGE_SIZE);
               }}
-              className="cursor-pointer font-semibold text-forest-700 hover:underline dark:text-forest-400"
+              className="link-editorial inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center px-2 text-[15px] font-normal"
             >
-              Reset filters
+              Reset
             </button>
           )}
         </div>
 
-        {/* Publications List */}
+        {/* Publications list */}
         {displayed.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-[#0f1621]">
-            <BookOpen className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
-              No publications match your current filter.
-            </p>
-            <p className="mt-1 text-xs text-slate-500">Try clearing search terms or switching year/type filters.</p>
+          <div className="border-y border-[var(--rule)] py-16 text-center text-[17px] font-light text-[var(--muted)]">
+            No publications match the current filter.
           </div>
         ) : (
-          <ol className="mt-5 grid gap-3">
+          <ol className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
             {displayed.map((pub) => {
               const authorList =
                 pub.authorCount > pub.authors.length
                   ? `${pub.authors.join(', ')} (+${pub.authorCount - pub.authors.length} more)`
                   : pub.authors.join(', ');
+              const paperUrl = getPaperUrl(pub);
+
               return (
                 <li
                   key={pub.id}
-                  className="group rounded-2xl border border-slate-200/90 bg-white p-4 transition-colors hover:border-forest-500/50 sm:p-5 dark:border-slate-800 dark:bg-[#0f1621] dark:hover:border-forest-500/40"
+                  className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:gap-6"
                 >
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-forest-700 dark:text-forest-400">
-                          {pub.year || '—'}
-                        </span>
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase ${TYPE_STYLES[pub.type]}`}
-                        >
-                          {TYPE_LABELS[pub.type]}
-                        </span>
-                        {pub.isOa && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                            <Unlock className="h-2.5 w-2.5" aria-hidden="true" />
-                            OA
-                          </span>
-                        )}
-                      </div>
+                  <div className="flex items-baseline gap-3 md:col-span-2 md:flex-col md:gap-1">
+                    <span className="font-mono text-[13px] font-normal tabular-nums text-[var(--ink)]">
+                      {pub.year || '—'}
+                    </span>
+                    <span className="font-mono text-[13px] uppercase tracking-[0.04em] text-[var(--muted)]">
+                      {TYPE_LABELS[pub.type]}
+                      {pub.isOa ? ' · OA' : ''}
+                    </span>
+                  </div>
 
-                      <h3 className="mt-2 font-serif text-[17px] font-semibold leading-snug text-slate-900 dark:text-white">
-                        {pub.doi ? (
-                          <a
-                            href={pub.doi}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-forest-700 hover:underline dark:hover:text-forest-300"
-                          >
-                            {pub.title}
-                          </a>
-                        ) : (
-                          pub.title
-                        )}
-                      </h3>
+                  <div className="md:col-span-8">
+                    <h3 className="text-[17px] font-medium leading-[1.45] text-[var(--ink)]">
+                      <a
+                        href={paperUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
+                      >
+                        {pub.title}
+                      </a>
+                    </h3>
+                    <p className="mt-1.5 text-[15px] font-light leading-[1.55] text-[var(--muted)]">
+                      {authorList}
+                    </p>
+                    <p className="mt-1 text-[15px] font-normal text-[var(--ink)]">
+                      {pub.venue}
+                    </p>
+                  </div>
 
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                        {authorList}
-                      </p>
-                      <p className="mt-1 text-xs font-medium italic text-slate-700 dark:text-slate-300">
-                        {pub.venue}
-                      </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 md:col-span-2 md:flex-col md:items-end md:justify-start md:gap-1">
+                    <div className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
+                      {pub.citedBy.toLocaleString()} citations
                     </div>
-
-                    <div className="flex shrink-0 flex-row items-center gap-2 sm:flex-col sm:items-end">
-                      <div className="rounded-xl border border-slate-200 bg-stone-50 px-3 py-1.5 text-center dark:border-slate-700/80 dark:bg-slate-900">
-                        <div className="font-mono text-sm font-bold text-slate-900 dark:text-white">
-                          {pub.citedBy.toLocaleString()}
-                        </div>
-                        <div className="text-[9px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                          Citations
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(pub)}
-                          title="Copy citation"
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition-colors hover:border-forest-500 hover:text-forest-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-forest-400"
-                        >
-                          {copiedId === pub.id ? (
-                            <>
-                              <Check className="h-3 w-3 text-emerald-600" />
-                              Copied
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3 w-3" />
-                              Cite
-                            </>
-                          )}
-                        </button>
-                        {(pub.oaUrl || pub.doi) && (
-                          <a
-                            href={pub.oaUrl || pub.doi || '#'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-forest-50 px-2.5 py-1.5 text-[11px] font-semibold text-forest-800 transition-colors hover:bg-forest-100 dark:bg-forest-950/80 dark:text-forest-300 dark:hover:bg-forest-900/70"
-                          >
-                            Paper
-                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(pub)}
+                        className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center px-2 text-[15px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+                      >
+                        {copiedId === pub.id ? 'Copied' : 'Cite'}
+                      </button>
+                      <a
+                        href={paperUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-editorial inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-[15px] font-normal"
+                      >
+                        Paper
+                      </a>
                     </div>
                   </div>
                 </li>
@@ -417,13 +350,13 @@ export function PublicationsSection() {
         )}
 
         {visibleCount < filtered.length && (
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8">
             <button
               type="button"
               onClick={() => setVisibleCount((c) => c + 24)}
-              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:border-forest-600 hover:text-forest-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-forest-400"
+              className="link-editorial inline-flex min-h-[44px] cursor-pointer items-center text-[15px] font-normal"
             >
-              Load More Publications ({filtered.length - visibleCount} remaining)
+              Load more publications ({filtered.length - visibleCount} remaining)
             </button>
           </div>
         )}

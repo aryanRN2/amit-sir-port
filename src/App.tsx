@@ -13,7 +13,8 @@ import { ResearchSection } from './components/ResearchSection';
 import { TeachingSection } from './components/TeachingSection';
 import type { ThemeMode } from './types';
 
-const SECTION_IDS = [
+// All page sections (for accurate scroll-spy mapping into the 6 navbar items)
+const OBSERVED_SECTIONS = [
   'about',
   'research',
   'metrics',
@@ -24,6 +25,28 @@ const SECTION_IDS = [
   'awards',
   'contact',
 ];
+
+const NAV_SECTION_IDS = new Set([
+  'research',
+  'projects',
+  'publications',
+  'teaching',
+  'awards',
+  'contact',
+]);
+
+// Map non-nav sections to the nearest preceding nav item so highlight stays aligned
+const SECTION_TO_NAV: Record<string, string> = {
+  about: '',
+  research: 'research',
+  metrics: 'research',
+  projects: 'projects',
+  publications: 'publications',
+  editorial: 'publications',
+  teaching: 'teaching',
+  awards: 'awards',
+  contact: 'contact',
+};
 
 function getInitialTheme(): ThemeMode {
   try {
@@ -37,7 +60,7 @@ function getInitialTheme(): ThemeMode {
 
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
-  const [activeSection, setActiveSection] = useState<string>('about');
+  const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -66,24 +89,62 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const updateActive = () => {
-      const marker = window.scrollY + 140;
-      let current = SECTION_IDS[0];
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= marker) {
-          current = id;
+    const syncSectionAndHash = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      let visibleId = '';
+
+      if (atBottom) {
+        visibleId = 'contact';
+      } else if (window.scrollY >= 240) {
+        const marker = window.scrollY + 140;
+        for (const id of OBSERVED_SECTIONS) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= marker) {
+            visibleId = id;
+          }
         }
       }
-      setActiveSection(current);
+
+      const nextNav = visibleId ? (SECTION_TO_NAV[visibleId] ?? '') : '';
+      setActiveSection(nextNav);
+
+      // Keep URL hash matched to the visible section
+      const targetHash = visibleId && NAV_SECTION_IDS.has(visibleId)
+        ? `#${visibleId}`
+        : nextNav
+          ? `#${nextNav}`
+          : '';
+
+      const currentHash = window.location.hash;
+      if (targetHash !== currentHash) {
+        const nextUrl = targetHash
+          ? `${window.location.pathname}${window.location.search}${targetHash}`
+          : `${window.location.pathname}${window.location.search}`;
+        window.history.replaceState(null, '', nextUrl);
+      }
     };
-    updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    return () => window.removeEventListener('scroll', updateActive);
+
+    const onHashChange = () => {
+      const id = window.location.hash.replace('#', '');
+      if (NAV_SECTION_IDS.has(id)) {
+        setActiveSection(id);
+      } else if (!id || id === 'top' || id === 'about') {
+        setActiveSection('');
+      }
+    };
+
+    syncSectionAndHash();
+    window.addEventListener('scroll', syncSectionAndHash, { passive: true });
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('scroll', syncSectionAndHash);
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, []);
 
   return (
-    <div className="min-h-screen bg-stone-50 text-slate-900 transition-colors duration-200 dark:bg-[#090e14] dark:text-slate-100">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <Navbar
         theme={theme}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}

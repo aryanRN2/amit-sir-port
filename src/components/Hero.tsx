@@ -1,259 +1,262 @@
 import { useState } from 'react';
-import {
-  ArrowUpRight,
-  Award,
-  Check,
-  Copy,
-  ExternalLink,
-  Mail,
-  MapPin,
-} from 'lucide-react';
 import { PROFILE } from '../data/profile';
 
-export function Hero() {
-  const [copiedEmail, setCopiedEmail] = useState(false);
+interface ResearcherIdRow {
+  key: string;
+  label: string;
+  value: string;
+  copyValue: string;
+  url?: string;
+}
 
-  const handleCopyEmail = async () => {
+const RESEARCHER_IDS: ResearcherIdRow[] = [
+  {
+    key: 'faculty',
+    label: 'BHU Faculty ID',
+    value: PROFILE.identifiers.facultyId,
+    copyValue: PROFILE.identifiers.facultyId,
+    url: 'https://www.bhu.ac.in/site/FacultyProfile/1_152?FA001449',
+  },
+  {
+    key: 'orcid',
+    label: 'ORCID',
+    value: PROFILE.identifiers.orcid,
+    copyValue: PROFILE.identifiers.orcid,
+    url: `https://orcid.org/${PROFILE.identifiers.orcid}`,
+  },
+  {
+    key: 'wos',
+    label: 'ResearcherID (Web of Science)',
+    value: PROFILE.identifiers.researcherId,
+    copyValue: PROFILE.identifiers.researcherId,
+    url: `https://www.webofscience.com/wos/author/record/${PROFILE.identifiers.researcherId}`,
+  },
+  {
+    key: 'scopus',
+    label: 'Scopus Author ID',
+    value: PROFILE.identifiers.scopusIds.join(', '),
+    copyValue: PROFILE.identifiers.scopusIds[0],
+    url: `https://www.scopus.com/inward/authorDetails.url?authorID=${PROFILE.identifiers.scopusIds[0]}&partnerID=MN8TOARS`,
+  },
+  {
+    key: 'scholar',
+    label: 'Google Scholar ID',
+    value: PROFILE.identifiers.googleScholarId,
+    copyValue: PROFILE.identifiers.googleScholarId,
+    url: `https://scholar.google.com/citations?user=${PROFILE.identifiers.googleScholarId}&hl=en`,
+  },
+  {
+    key: 'openalex',
+    label: 'OpenAlex ID',
+    value: PROFILE.identifiers.openAlexId,
+    copyValue: PROFILE.identifiers.openAlexId,
+    url: `https://openalex.org/authors/${PROFILE.identifiers.openAlexId}`,
+  },
+  {
+    key: 'fulbright',
+    label: 'Fulbright (USIEF)',
+    value: 'Fellow #12904',
+    copyValue: '12904',
+    url: 'https://www.usief.org.in/scholar-profile/scholarprofiledetails.aspx?fellowid=12904',
+  },
+  {
+    key: 'loop',
+    label: 'Frontiers Loop',
+    value: PROFILE.identifiers.loopProfileId,
+    copyValue: PROFILE.identifiers.loopProfileId,
+    url: `https://loop.frontiersin.org/people/${PROFILE.identifiers.loopProfileId}/overview`,
+  },
+  {
+    key: 'sciprofiles',
+    label: 'SciProfiles',
+    value: PROFILE.identifiers.sciProfilesId,
+    copyValue: PROFILE.identifiers.sciProfilesId,
+    url: `https://sciprofiles.com/profile/${PROFILE.identifiers.sciProfilesId}`,
+  },
+  {
+    key: 'email',
+    label: 'Primary Email',
+    value: PROFILE.primaryEmail,
+    copyValue: PROFILE.primaryEmail,
+    url: `mailto:${PROFILE.primaryEmail}`,
+  },
+];
+
+export function Hero() {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopy = async (key: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(PROFILE.primaryEmail);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
     } catch {
-      setCopiedEmail(false);
+      setCopiedKey(null);
     }
   };
 
   return (
-    <section
-      id="top"
-      className="bg-topo-pattern relative overflow-x-clip border-b border-slate-200/80 dark:border-slate-800/80"
-    >
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pt-16">
-        <div className="grid items-start gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:gap-12">
-          {/* Left Column: Identity & Narrative */}
-          <div>
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-forest-200 bg-forest-50 px-3 py-1 text-xs font-semibold text-forest-800 dark:border-forest-800/70 dark:bg-forest-950/70 dark:text-forest-300">
-                <span className="h-2 w-2 rounded-full bg-saffron-500" aria-hidden="true" />
-                {PROFILE.department} · {PROFILE.institute}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-saffron-500/30 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 dark:border-saffron-500/30 dark:bg-amber-950/40 dark:text-amber-300">
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                Fulbright-Nehru Fellow
-              </span>
-            </div>
-
-            <h1 className="font-serif text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
+    <section id="top" className="border-b border-[var(--rule)]">
+      <div className="mx-auto max-w-[1120px] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
+        {/* Hero: Name, position, research statement + plain portrait aligned to top of name */}
+        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-8">
+            <h1
+              className="font-light text-[var(--ink)]"
+              style={{
+                fontSize: 'clamp(44px, 5vw, 72px)',
+                lineHeight: 1.02,
+                letterSpacing: '-0.04em',
+              }}
+            >
               {PROFILE.honorific} {PROFILE.name}
             </h1>
 
-            <p className="mt-2 text-lg font-medium text-forest-800 sm:text-xl dark:text-forest-300">
+            <p className="mt-4 text-[19px] font-normal tracking-[-0.01em] text-[var(--muted)] sm:text-[21px]">
               {PROFILE.designation}, {PROFILE.university}
             </p>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-300">
+            <p className="mt-5 max-w-[60ch] text-[17px] font-light leading-[1.65] text-[var(--ink)]">
               {PROFILE.tagline}
             </p>
 
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              {PROFILE.shortAffiliation}
+            {/* Quiet line of affiliations */}
+            <p className="mt-6 text-[15px] font-normal leading-[1.6] text-[var(--muted)]">
+              Department of Geography, Institute of Science · Fulbright-Nehru Fellow · President, ISRS Varanasi
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-forest-700 dark:text-forest-400" aria-hidden="true" />
-                {PROFILE.location}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[13px] font-medium text-slate-700 transition-colors hover:text-forest-700 dark:text-slate-300 dark:hover:text-forest-300"
-                title="Click to copy email address"
-              >
-                <Mail className="h-4 w-4 text-forest-700 dark:text-forest-400" aria-hidden="true" />
-                {PROFILE.primaryEmail}
-                {copiedEmail ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 opacity-60" />
-                )}
-              </button>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="mt-7 flex flex-wrap gap-2.5">
+            {/* Actions: solid green Publications button + underlined text links */}
+            <nav
+              aria-label="Profile links"
+              className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] font-normal"
+            >
               <a
                 href="#publications"
-                className="inline-flex items-center gap-2 rounded-xl bg-forest-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-forest-800 dark:bg-forest-700 dark:hover:bg-forest-800"
+                className="inline-flex min-h-[44px] items-center bg-[var(--accent)] px-5 py-2.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90 dark:text-[#111110]"
               >
-                Explore 185 Publications
+                Publications
               </a>
               <a
                 href="https://scholar.google.com/citations?user=qR0tCrIAAAAJ&hl=en"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-forest-500 hover:text-forest-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-forest-400 dark:hover:text-forest-300"
+                className="link-editorial inline-flex min-h-[44px] items-center"
               >
                 Google Scholar
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={`https://orcid.org/${PROFILE.identifiers.orcid}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-forest-500 hover:text-forest-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-forest-400 dark:hover:text-forest-300"
+                className="link-editorial inline-flex min-h-[44px] items-center"
               >
                 ORCID
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href="https://www.researchgate.net/profile/Amit-Kumar-538/research"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-forest-500 hover:text-forest-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-forest-400 dark:hover:text-forest-300"
+                className="link-editorial inline-flex min-h-[44px] items-center"
               >
                 ResearchGate
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href="https://www.bhu.ac.in/site/FacultyProfile/1_152?FA001449"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-200/70 px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="link-editorial inline-flex min-h-[44px] items-center"
               >
                 BHU Profile
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            </div>
+              <a
+                href={`mailto:${PROFILE.primaryEmail}`}
+                className="link-editorial inline-flex min-h-[44px] items-center"
+              >
+                Email
+              </a>
+            </nav>
           </div>
 
-          {/* Right Column: Portrait & Academic IDs Card */}
-          <aside
-            aria-label="Academic portrait and persistent identifiers"
-            className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-md shadow-slate-900/5 dark:border-slate-800 dark:bg-[#0f1621]"
-          >
-            <div className="flex items-center gap-4 border-b border-slate-100 pb-5 dark:border-slate-800">
-              {PROFILE.photoUrl ? (
-                <img
-                  src={PROFILE.photoUrl}
-                  alt="Portrait of Prof. Amit Kumar"
-                  className="h-24 w-24 shrink-0 rounded-2xl object-cover object-top shadow-sm ring-2 ring-forest-600/20"
-                />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-forest-700 via-forest-800 to-amber-700 font-serif text-3xl font-bold text-white shadow-sm ring-2 ring-forest-600/20"
-                >
-                  {PROFILE.photoFallback}
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="font-serif text-lg font-semibold text-slate-900 dark:text-white">
-                  {PROFILE.honorific} {PROFILE.name}
-                </p>
-                <p className="text-xs font-medium text-forest-700 dark:text-forest-300">
-                  Professor of Geography
-                </p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Banaras Hindu University · Varanasi
-                </p>
-              </div>
-            </div>
-
-            <dl className="mt-4 space-y-2.5 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">BHU Faculty ID</dt>
-                <dd className="font-mono font-medium text-slate-900 dark:text-slate-100">
-                  {PROFILE.identifiers.facultyId}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">ORCID</dt>
-                <dd>
-                  <a
-                    href={`https://orcid.org/${PROFILE.identifiers.orcid}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-forest-700 hover:underline dark:text-forest-300"
-                  >
-                    {PROFILE.identifiers.orcid}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">ResearcherID (WoS)</dt>
-                <dd>
-                  <a
-                    href={`https://www.webofscience.com/wos/author/record/${PROFILE.identifiers.researcherId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-forest-700 hover:underline dark:text-forest-300"
-                  >
-                    {PROFILE.identifiers.researcherId}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">Scopus Author ID</dt>
-                <dd>
-                  <a
-                    href={`https://www.scopus.com/inward/authorDetails.url?authorID=${PROFILE.identifiers.scopusIds[0]}&partnerID=MN8TOARS`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-forest-700 hover:underline dark:text-forest-300"
-                  >
-                    {PROFILE.identifiers.scopusIds[0]}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">OpenAlex ID</dt>
-                <dd>
-                  <a
-                    href={`https://openalex.org/authors/${PROFILE.identifiers.openAlexId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-forest-700 hover:underline dark:text-forest-300"
-                  >
-                    {PROFILE.identifiers.openAlexId}
-                  </a>
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500 dark:text-slate-400">Fulbright (USIEF)</dt>
-                <dd>
-                  <a
-                    href="https://www.usief.org.in/scholar-profile/scholarprofiledetails.aspx?fellowid=12904"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono font-medium text-amber-700 hover:underline dark:text-amber-300"
-                  >
-                    Fellow #12904
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </aside>
+          <div className="md:col-span-4 md:justify-self-end">
+            <img
+              src={PROFILE.photoUrl}
+              alt="Portrait of Prof. Amit Kumar"
+              className="block aspect-[4/5] w-full max-w-[200px] object-cover object-top sm:max-w-[220px]"
+            />
+          </div>
         </div>
 
-        {/* Highlights Strip */}
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-12 lg:grid-cols-6">
-          {PROFILE.highlights.map((item) => (
+        {/* Statistics row — visible above the fold at 1440×800 */}
+        <div
+          aria-label="Key academic statistics"
+          className="mt-10 grid grid-cols-2 border-y border-[var(--rule)] sm:grid-cols-3 lg:grid-cols-6"
+        >
+          {PROFILE.highlights.map((item, idx) => (
             <div
               key={item.label}
-              className="rounded-xl border border-slate-200/90 bg-white/95 p-4 shadow-2xs backdrop-blur-sm dark:border-slate-800 dark:bg-[#0f1621]/95"
+              className={`py-5 pr-4 ${
+                idx >= 2 ? 'border-t border-[var(--rule)] lg:border-t-0' : ''
+              } ${idx === 2 ? 'sm:border-t-0' : ''} ${
+                idx % 2 === 1 ? 'border-l border-[var(--rule)] pl-4 sm:border-l-0 sm:pl-0' : ''
+              } ${
+                idx % 3 !== 0 ? 'sm:border-l sm:border-[var(--rule)] sm:pl-4' : 'sm:border-l-0 sm:pl-0'
+              } ${
+                idx > 0 ? 'lg:border-l lg:border-[var(--rule)] lg:pl-4' : 'lg:border-l-0 lg:pl-0'
+              }`}
             >
-              <div className="font-serif text-2xl font-bold tracking-tight text-forest-700 sm:text-[1.7rem] dark:text-forest-400">
+              <div className="whitespace-nowrap tabular-nums text-[24px] font-light leading-none tracking-[-0.03em] text-[var(--ink)] sm:text-[26px]">
                 {item.value}
               </div>
-              <div className="mt-0.5 text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="label-mono mt-2.5">
                 {item.label}
               </div>
-              <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-1 text-[13px] font-normal leading-[1.4] text-[var(--muted)]">
                 {item.sublabel}
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Researcher IDs — simple two-column list with >=44px Copy buttons */}
+        <div className="mt-12">
+          <h2 className="label-mono mb-4">Researcher Identifiers</h2>
+
+          <dl className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
+            {RESEARCHER_IDS.map((row) => (
+              <div
+                key={row.key}
+                className="flex flex-wrap items-center justify-between gap-x-4 border-b border-[var(--rule)] py-1"
+              >
+                <dt className="text-[15px] font-normal text-[var(--muted)]">
+                  {row.label}
+                </dt>
+                <dd className="flex items-center gap-2">
+                  {row.url ? (
+                    <a
+                      href={row.url}
+                      target={row.url.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={row.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+                      className="link-editorial font-mono text-[13px] font-normal tabular-nums"
+                    >
+                      {row.value}
+                    </a>
+                  ) : (
+                    <span className="font-mono text-[13px] font-normal tabular-nums text-[var(--ink)]">
+                      {row.value}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(row.key, row.copyValue)}
+                    aria-label={`Copy ${row.label}`}
+                    className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center px-2 text-[13px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    {copiedKey === row.key ? 'Copied' : 'Copy'}
+                  </button>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
