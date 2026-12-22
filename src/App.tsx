@@ -144,7 +144,7 @@ export default function App() {
         </div>
       </main>
 
-      <Footer currentRoute={route} onNavigate={handleLinkClick} />
+      <Footer />
     </div>
   );
 }
