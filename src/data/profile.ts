@@ -107,34 +107,34 @@ export const PROFILE: ProfileData = {
   ],
   highlights: [
     {
-      label: 'Indexed Citations',
-      value: '5,055+',
-      sublabel: 'Source: OpenAlex',
+      label: 'Citations',
+      value: '4,760+',
+      sublabel: 'Google Scholar',
     },
     {
       label: 'h-index / i10',
-      value: '40 / 97',
-      sublabel: '2-yr mean: 5.62',
+      value: '37 / 88',
+      sublabel: '34 / 85 since 2021',
     },
     {
-      label: 'Total Works',
-      value: '185',
-      sublabel: 'OpenAlex + BHU 2026',
-    },
-    {
-      label: 'Cumulative Impact Factor',
-      value: '~260',
-      sublabel: '80+ journal articles (ORCID)',
-    },
-    {
-      label: 'Grant Funding',
+      label: 'Funded Research',
       value: '₹10.2 Cr+',
       sublabel: 'ISRO, MoEFCC & DBT',
     },
     {
-      label: 'Peer Reviews',
-      value: '80',
-      sublabel: 'Across 40 journals',
+      label: 'Ph.D.s Awarded',
+      value: '5',
+      sublabel: '2021–2025',
+    },
+    {
+      label: 'Edited Books',
+      value: '2',
+      sublabel: 'Elsevier',
+    },
+    {
+      label: 'Editorial Boards',
+      value: '6',
+      sublabel: 'Springer, Frontiers & more',
     },
   ],
 };

@@ -1,12 +1,12 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { AboutSection } from './components/AboutSection';
 import { AwardsSection } from './components/AwardsSection';
 import { BooksEditorialSection } from './components/BooksEditorialSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
+import { HomeSections } from './components/HomeSections';
 import { MetricsCharts } from './components/MetricsCharts';
-import { Navbar } from './components/Navbar';
+import { ParticleStage } from './components/ParticleStage';
 import { ProjectsSection } from './components/ProjectsSection';
 import { PublicationsSection } from './components/PublicationsSection';
 import { ResearchSection } from './components/ResearchSection';
@@ -46,9 +46,10 @@ function resolveRoute(pathname: string, hash: string): PageRoute {
   if (cleanHash && VALID_ROUTES.has(`/${cleanHash}` as PageRoute)) {
     return `/${cleanHash}` as PageRoute;
   }
-  const normalized = pathname.length > 1 && pathname.endsWith('/')
-    ? pathname.slice(0, -1)
-    : pathname;
+  const normalized =
+    pathname.length > 1 && pathname.endsWith('/')
+      ? pathname.slice(0, -1)
+      : pathname;
   if (VALID_ROUTES.has(normalized as PageRoute)) {
     return normalized as PageRoute;
   }
@@ -65,64 +66,85 @@ export default function App() {
   }, [route]);
 
   useEffect(() => {
-    const onPopState = () => {
+    const onHashOrPop = () => {
       setRoute(resolveRoute(window.location.pathname, window.location.hash));
-      window.scrollTo({ top: 0 });
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', onHashOrPop);
+    window.addEventListener('hashchange', onHashOrPop);
+    return () => {
+      window.removeEventListener('popstate', onHashOrPop);
+      window.removeEventListener('hashchange', onHashOrPop);
+    };
   }, []);
 
-  const navigate = (path: PageRoute) => {
+  const selectSection = (path: PageRoute, scrollToContent?: boolean) => {
     if (path !== route) {
-      window.history.pushState(null, '', path);
       setRoute(path);
+      // Update only the hash so the user stays on the same page seamlessly
+      const nextUrl = path === '/' ? '/' : `/#${path.slice(1)}`;
+      window.history.replaceState(null, '', nextUrl);
     }
-    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isBelowHero = window.scrollY > window.innerHeight * 0.6;
+
+    if (scrollToContent || (isBelowHero && path !== '/')) {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById('section-content')
+          ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    } else if (path === '/' && isBelowHero) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
   };
 
-  const handleLinkClick = (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    navigate(path);
-  };
+  const handleLinkClick =
+    (path: PageRoute, opts?: { scrollToContent?: boolean }) =>
+    (e: MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      selectSection(path, opts?.scrollToContent);
+    };
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
-      <Navbar currentRoute={route} onNavigate={handleLinkClick} />
+      <ParticleStage currentRoute={route} onNavigate={handleLinkClick} />
 
       <main id="main-content" className="flex-1">
-        {route === '/' && (
-          <>
-            <Hero onNavigate={handleLinkClick} />
-            <AboutSection />
-          </>
-        )}
+        <div id="section-content" key={route} className="section-enter scroll-mt-0">
+          {route === '/' && (
+            <>
+              <Hero />
+              <HomeSections onNavigate={handleLinkClick} />
+            </>
+          )}
 
-        {route === '/research' && (
-          <>
-            <ResearchSection />
-            <MetricsCharts />
-          </>
-        )}
+          {route === '/research' && (
+            <>
+              <ResearchSection />
+              <MetricsCharts />
+            </>
+          )}
 
-        {route === '/projects' && <ProjectsSection />}
+          {route === '/projects' && <ProjectsSection />}
 
-        {route === '/publications' && (
-          <>
-            <PublicationsSection />
-            <BooksEditorialSection />
-          </>
-        )}
+          {route === '/publications' && (
+            <>
+              <PublicationsSection />
+              <BooksEditorialSection />
+            </>
+          )}
 
-        {route === '/teaching' && <TeachingSection onNavigate={handleLinkClick} />}
+          {route === '/teaching' && <TeachingSection onNavigate={handleLinkClick} />}
 
-        {route === '/awards' && <AwardsSection />}
+          {route === '/awards' && <AwardsSection />}
 
-        {route === '/contact' && <ContactSection />}
+          {route === '/contact' && <ContactSection />}
+        </div>
       </main>
 
-      <Footer />
+      <Footer currentRoute={route} onNavigate={handleLinkClick} />
     </div>
   );
 }
