@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { Award, BookOpen, Compass, FolderKanban, GraduationCap, Mail, type LucideIcon } from 'lucide-react';
 import type { PageRoute } from '../App';
 
 interface NavbarProps {
@@ -6,13 +7,13 @@ interface NavbarProps {
   onNavigate: (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-const NAV_ITEMS: { path: PageRoute; label: string }[] = [
-  { path: '/research', label: 'Research' },
-  { path: '/projects', label: 'Projects' },
-  { path: '/publications', label: 'Publications' },
-  { path: '/teaching', label: 'Teaching' },
-  { path: '/awards', label: 'Awards' },
-  { path: '/contact', label: 'Contact' },
+const NAV_ITEMS: { path: PageRoute; label: string; icon: LucideIcon }[] = [
+  { path: '/research', label: 'Research', icon: Compass },
+  { path: '/projects', label: 'Projects', icon: FolderKanban },
+  { path: '/publications', label: 'Publications', icon: BookOpen },
+  { path: '/teaching', label: 'Teaching', icon: GraduationCap },
+  { path: '/awards', label: 'Awards', icon: Award },
+  { path: '/contact', label: 'Contact', icon: Mail },
 ];
 
 export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
@@ -53,19 +54,21 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
             {NAV_ITEMS.map((item) => {
               const active = currentRoute === item.path;
+              const Icon = item.icon;
               return (
                 <a
                   key={item.path}
                   href={item.path}
                   onClick={onNavigate(item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-[44px] items-center text-[15px] font-normal transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-normal transition-colors ${
                     active
                       ? 'text-[var(--accent)] underline decoration-[var(--accent)] decoration-1 underline-offset-[6px]'
                       : 'text-[var(--muted)] hover:text-[var(--accent)]'
                   }`}
                 >
-                  {item.label}
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <span>{item.label}</span>
                 </a>
               );
             })}
@@ -108,6 +111,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
             </a>
             {NAV_ITEMS.map((item) => {
               const active = currentRoute === item.path;
+              const Icon = item.icon;
               return (
                 <a
                   key={item.path}
@@ -117,13 +121,14 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                     onNavigate(item.path)(e);
                   }}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-[48px] items-center text-[16px] font-normal transition-colors ${
+                  className={`flex min-h-[48px] items-center gap-2.5 text-[16px] font-normal transition-colors ${
                     active
                       ? 'text-[var(--accent)] underline underline-offset-4'
                       : 'text-[var(--ink)] hover:text-[var(--accent)]'
                   }`}
                 >
-                  {item.label}
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <span>{item.label}</span>
                 </a>
               );
             })}
