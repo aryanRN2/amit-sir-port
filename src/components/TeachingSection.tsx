@@ -69,7 +69,12 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
                         {t.year}
                       </td>
                       <td className="py-4 align-top text-[15px] font-normal text-[var(--muted)]">
-                        {t.institution}
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 shrink-0">
+                            <OrgLogo name={t.institution} size="sm" />
+                          </span>
+                          <span>{t.institution}</span>
+                        </div>
                       </td>
                     </tr>
                   ))}
