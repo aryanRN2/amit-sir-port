@@ -89,6 +89,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    let allowHashClear = !window.location.hash;
+
     const syncSectionAndHash = () => {
       const atBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
@@ -97,19 +99,22 @@ export default function App() {
       if (atBottom) {
         visibleId = 'contact';
       } else if (window.scrollY >= 240) {
-        const marker = window.scrollY + 140;
         for (const id of OBSERVED_SECTIONS) {
           const el = document.getElementById(id);
-          if (el && el.offsetTop <= marker) {
+          if (el && el.getBoundingClientRect().top <= 180) {
             visibleId = id;
           }
         }
       }
 
+      if (visibleId) allowHashClear = true;
+
       const nextNav = visibleId ? (SECTION_TO_NAV[visibleId] ?? '') : '';
       setActiveSection(nextNav);
 
-      // Keep URL hash matched to the visible section
+      // Keep URL hash matched to the visible section without clobbering initial deep links
+      if (!allowHashClear && !visibleId) return;
+
       const targetHash = visibleId && NAV_SECTION_IDS.has(visibleId)
         ? `#${visibleId}`
         : nextNav
@@ -128,13 +133,20 @@ export default function App() {
     const onHashChange = () => {
       const id = window.location.hash.replace('#', '');
       if (NAV_SECTION_IDS.has(id)) {
+        allowHashClear = true;
         setActiveSection(id);
       } else if (!id || id === 'top' || id === 'about') {
         setActiveSection('');
       }
     };
 
-    syncSectionAndHash();
+    const initialHash = window.location.hash.replace('#', '');
+    if (NAV_SECTION_IDS.has(initialHash)) {
+      setActiveSection(initialHash);
+    } else {
+      syncSectionAndHash();
+    }
+
     window.addEventListener('scroll', syncSectionAndHash, { passive: true });
     window.addEventListener('hashchange', onHashChange);
     return () => {
