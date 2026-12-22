@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { RESEARCH_PROJECTS } from '../data/research';
 import type { FundingAgencyKey } from '../types';
+import { OrgLogo } from './OrgLogo';
 
 const AGENCY_FILTERS: { key: 'ALL' | FundingAgencyKey; label: string }[] = [
   { key: 'ALL', label: 'All Agencies' },
@@ -74,8 +75,9 @@ export function ProjectsSection() {
                 <h3 className="text-[18px] font-medium leading-[1.4] text-[var(--ink)]">
                   {project.title}
                 </h3>
-                <p className="mt-1.5 text-[15px] font-normal text-[var(--muted)]">
-                  {project.agency}
+                <p className="mt-2 flex items-center gap-2.5 text-[15px] font-normal text-[var(--muted)]">
+                  <OrgLogo name={project.agency} size="sm" />
+                  <span>{project.agency}</span>
                 </p>
                 <p className="mt-2.5 max-w-[60ch] text-[17px] font-light leading-[1.6] text-[var(--ink)]">
                   {project.summary}

@@ -4,6 +4,7 @@ import {
   PEER_REVIEW_SUMMARY,
   TOP_PEER_REVIEW_VENUES,
 } from '../data/booksAndEditorial';
+import { OrgLogo } from './OrgLogo';
 
 export function BooksEditorialSection() {
   const shownCount = TOP_PEER_REVIEW_VENUES.slice(0, 8).reduce((s, v) => s + v.count, 0);
@@ -19,8 +20,9 @@ export function BooksEditorialSection() {
         <div className="mt-12 grid grid-cols-1 gap-12 border-t border-[var(--rule)] pt-10 md:grid-cols-2 md:gap-10">
           {EDITED_BOOKS.map((book) => (
             <article key={book.isbnPrint} className="flex flex-col">
-              <p className="font-mono text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
-                {book.publisher} · {book.year} · Edited Volume
+              <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
+                <OrgLogo name={book.publisher} size="sm" />
+                <span>{book.publisher} · {book.year} · Edited Volume</span>
               </p>
               <h3 className="mt-3 text-[21px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink)]">
                 {book.title}
@@ -63,9 +65,12 @@ export function BooksEditorialSection() {
                       {role.role}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[15px] font-normal text-[var(--muted)]">
-                    {role.publisher}
-                    {role.section ? ` · ${role.section}` : ''}
+                  <p className="mt-1 flex items-center gap-2 text-[15px] font-normal text-[var(--muted)]">
+                    <OrgLogo name={role.publisher} size="sm" />
+                    <span>
+                      {role.publisher}
+                      {role.section ? ` · ${role.section}` : ''}
+                    </span>
                   </p>
                 </li>
               ))}

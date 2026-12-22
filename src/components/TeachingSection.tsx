@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react';
 import type { PageRoute } from '../App';
 import { ADMIN_AND_ADVISORY, THESIS_SUPERVISION } from '../data/career';
 import { COURSES_TAUGHT, PROSPECTIVE_RESEARCH_THEMES } from '../data/teaching';
+import { OrgLogo } from './OrgLogo';
 
 interface TeachingSectionProps {
   onNavigate: (path: PageRoute) => (e: MouseEvent<HTMLAnchorElement>) => void;
@@ -114,8 +115,9 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[15px] font-normal text-[var(--muted)]">
-                  {item.organization}
+                <p className="mt-1 flex items-center gap-2 text-[15px] font-normal text-[var(--muted)]">
+                  <OrgLogo name={item.organization} size="sm" />
+                  <span>{item.organization}</span>
                 </p>
                 {item.details && (
                   <p className="mt-1 text-[15px] font-light leading-[1.55] text-[var(--muted)]">

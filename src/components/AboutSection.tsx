@@ -1,5 +1,6 @@
 import { APPOINTMENTS, EDUCATION, MEMBERSHIPS } from '../data/career';
 import { PROFILE } from '../data/profile';
+import { OrgLogo } from './OrgLogo';
 
 export function AboutSection() {
   return (
@@ -42,8 +43,9 @@ export function AboutSection() {
                       <h4 className="text-[17px] font-medium text-[var(--ink)]">
                         {entry.role}
                       </h4>
-                      <p className="mt-0.5 text-[15px] font-normal text-[var(--ink)]">
-                        {entry.organization}
+                      <p className="mt-1 flex items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]">
+                        <OrgLogo name={entry.organization} size="sm" />
+                        <span>{entry.organization}</span>
                       </p>
                       {(entry.department || entry.location) && (
                         <p className="mt-0.5 text-[15px] font-normal text-[var(--muted)]">
@@ -76,10 +78,13 @@ export function AboutSection() {
                       <h4 className="text-[17px] font-medium text-[var(--ink)]">
                         {entry.role}
                       </h4>
-                      <p className="mt-0.5 text-[15px] font-normal text-[var(--muted)]">
-                        {entry.organization}
-                        {entry.department ? ` · ${entry.department}` : ''}
-                        {entry.location ? ` · ${entry.location}` : ''}
+                      <p className="mt-1 flex items-center gap-2.5 text-[15px] font-normal text-[var(--muted)]">
+                        <OrgLogo name={entry.organization} size="sm" />
+                        <span>
+                          {entry.organization}
+                          {entry.department ? ` · ${entry.department}` : ''}
+                          {entry.location ? ` · ${entry.location}` : ''}
+                        </span>
                       </p>
                     </div>
                   </li>
@@ -95,8 +100,9 @@ export function AboutSection() {
                     key={m.organization}
                     className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8"
                   >
-                    <span className="text-[15px] font-normal text-[var(--ink)]">
-                      {m.organization}
+                    <span className="flex items-center gap-2.5 text-[15px] font-normal text-[var(--ink)]">
+                      <OrgLogo name={m.organization} size="sm" />
+                      <span>{m.organization}</span>
                     </span>
                     <span className="shrink-0 font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
                       {m.role} · {m.since}

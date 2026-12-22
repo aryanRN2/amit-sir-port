@@ -1,4 +1,5 @@
 import { AWARDS } from '../data/career';
+import { OrgLogo } from './OrgLogo';
 
 export function AwardsSection() {
   return (
@@ -26,8 +27,9 @@ export function AwardsSection() {
                     <h3 className="text-[18px] font-medium leading-[1.35] text-[var(--ink)]">
                       {award.title}
                     </h3>
-                    <p className="mt-1 text-[15px] font-normal text-[var(--muted)]">
-                      {award.organization} · {award.category}
+                    <p className="mt-1.5 flex items-center gap-2.5 text-[15px] font-normal text-[var(--muted)]">
+                      <OrgLogo name={award.organization} size="sm" />
+                      <span>{award.organization} · {award.category}</span>
                     </p>
                     <p className="mt-2 max-w-[60ch] text-[17px] font-light leading-[1.6] text-[var(--ink)]">
                       {award.description}
