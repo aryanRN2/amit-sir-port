@@ -2,12 +2,14 @@ import type { MouseEvent } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { PageRoute } from '../App';
 import { EDITED_BOOKS } from '../data/booksAndEditorial';
+import { APPOINTMENTS, EDUCATION } from '../data/career';
 import {
   HOME_RESEARCH_FOCUS,
   RECENT_MILESTONES,
   SELECTED_PUBLICATIONS,
 } from '../data/home';
 import { PROFILE } from '../data/profile';
+import { OrgLogo } from './OrgLogo';
 import { BOOK_COVER_BY_ISBN, PublicationCover } from './PublicationCover';
 
 interface HomeSectionsProps {
@@ -231,6 +233,74 @@ export function HomeSections({ onNavigate }: HomeSectionsProps) {
                     <span className="text-[16px] font-normal text-[var(--ink)]">
                       {item.summary}
                     </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Academic Appointments & Education — compact two-column career summary */}
+      <section aria-labelledby="career-education-heading" className="border-b border-[var(--rule)] py-12 sm:py-14">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
+          <h2 id="career-education-heading" className="sr-only">
+            Academic Appointments and Education
+          </h2>
+
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <h3 className="text-[22px] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink)] sm:text-[26px]">
+                Appointments
+              </h3>
+              <ol className="mt-4 divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+                {APPOINTMENTS.map((entry) => (
+                  <li
+                    key={`${entry.period}-${entry.organization}`}
+                    className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <span className="font-mono text-[13px] tabular-nums text-[var(--muted)]">
+                      {entry.period}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[16px] font-normal text-[var(--ink)]">
+                        {entry.role}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-2 text-[14px] text-[var(--muted)]">
+                        <OrgLogo name={entry.organization} size="sm" />
+                        <span className="min-w-0">{entry.organization}</span>
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="lg:col-span-6">
+              <h3 className="text-[22px] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink)] sm:text-[26px]">
+                Education
+              </h3>
+              <ol className="mt-4 divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+                {EDUCATION.map((entry) => (
+                  <li
+                    key={`${entry.period}-${entry.organization}`}
+                    className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-4"
+                  >
+                    <span className="font-mono text-[13px] tabular-nums text-[var(--muted)]">
+                      {entry.period}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[16px] font-normal text-[var(--ink)]">
+                        {entry.role}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-2 text-[14px] text-[var(--muted)]">
+                        <OrgLogo name={entry.organization} size="sm" />
+                        <span className="min-w-0">
+                          {entry.organization}
+                          {entry.department ? ` · ${entry.department}` : ''}
+                        </span>
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ol>

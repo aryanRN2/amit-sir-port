@@ -1,4 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { AiPage } from './components/AiPage';
 import { AwardsSection } from './components/AwardsSection';
 import { BooksEditorialSection } from './components/BooksEditorialSection';
 import { ContactSection } from './components/ContactSection';
@@ -7,6 +9,7 @@ import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
 import { MetricsCharts } from './components/MetricsCharts';
 import { ParticleStage } from './components/ParticleStage';
+import { ProfessorChat } from './components/ProfessorChat';
 import { ProjectsSection } from './components/ProjectsSection';
 import { PublicationsSection } from './components/PublicationsSection';
 import { ResearchSection } from './components/ResearchSection';
@@ -19,7 +22,8 @@ export type PageRoute =
   | '/publications'
   | '/teaching'
   | '/awards'
-  | '/contact';
+  | '/contact'
+  | '/ai';
 
 const VALID_ROUTES = new Set<PageRoute>([
   '/',
@@ -29,6 +33,7 @@ const VALID_ROUTES = new Set<PageRoute>([
   '/teaching',
   '/awards',
   '/contact',
+  '/ai',
 ]);
 
 const PAGE_TITLES: Record<PageRoute, string> = {
@@ -39,6 +44,7 @@ const PAGE_TITLES: Record<PageRoute, string> = {
   '/teaching': 'Teaching & Supervision — Prof. Amit Kumar, BHU',
   '/awards': 'Awards & Fellowships — Prof. Amit Kumar, BHU',
   '/contact': 'Contact — Prof. Amit Kumar, BHU',
+  '/ai': 'AI Assistant — Prof. Amit Kumar, BHU',
 };
 
 function resolveRoute(pathname: string, hash: string): PageRoute {
@@ -78,24 +84,71 @@ export default function App() {
   }, []);
 
   const selectSection = (path: PageRoute, scrollToContent?: boolean) => {
-    if (path !== route) {
-      setRoute(path);
-      // Update only the hash so the user stays on the same page seamlessly
-      const nextUrl = path === '/' ? '/' : `/#${path.slice(1)}`;
-      window.history.replaceState(null, '', nextUrl);
-    }
-
+    const leavingAi = route === '/ai' && path !== '/ai';
+    const enteringAi = path === '/ai' && route !== '/ai';
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isBelowHero = window.scrollY > window.innerHeight * 0.6;
 
-    if (scrollToContent || (isBelowHero && path !== '/')) {
-      window.requestAnimationFrame(() => {
-        document
-          .getElementById('section-content')
-          ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    const applyRouteChange = (sync: boolean) => {
+      const updateState = () => {
+        if (path !== route) setRoute(path);
+      };
+
+      if (path !== route) {
+        if (sync) flushSync(updateState);
+        else updateState();
+
+        if (path === '/ai') {
+          window.history.pushState(null, '', '/ai');
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          return;
+        }
+        const nextUrl = path === '/' ? '/' : `/#${path.slice(1)}`;
+        window.history[leavingAi ? 'pushState' : 'replaceState'](null, '', nextUrl);
+      }
+
+      if (path === '/ai') {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
+
+      if (leavingAi) {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        if (scrollToContent && path !== '/') {
+          window.requestAnimationFrame(() => {
+            document
+              .getElementById('section-content')
+              ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+          });
+        }
+        return;
+      }
+
+      if (scrollToContent || (isBelowHero && path !== '/')) {
+        window.requestAnimationFrame(() => {
+          document
+            .getElementById('section-content')
+            ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+      } else if (path === '/' && isBelowHero) {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
+    };
+
+    const docEl = document.documentElement;
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished?: Promise<void> };
+    };
+    if ((enteringAi || leavingAi) && !prefersReducedMotion && typeof docWithVT.startViewTransition === 'function') {
+      docEl.dataset.vt = enteringAi ? 'to-ai' : 'from-ai';
+      const transition = docWithVT.startViewTransition(() => {
+        applyRouteChange(true);
       });
-    } else if (path === '/' && isBelowHero) {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      transition?.finished?.finally(() => {
+        delete docEl.dataset.vt;
+      });
+    } else {
+      applyRouteChange(false);
     }
   };
 
@@ -106,6 +159,10 @@ export default function App() {
       e.preventDefault();
       selectSection(path, opts?.scrollToContent);
     };
+
+  if (route === '/ai') {
+    return <AiPage onNavigate={handleLinkClick} />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -145,6 +202,8 @@ export default function App() {
       </main>
 
       <Footer />
+
+      <ProfessorChat onNavigate={handleLinkClick} />
     </div>
   );
 }

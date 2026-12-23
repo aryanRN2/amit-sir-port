@@ -268,6 +268,7 @@ export function PublicationsSection() {
               doi={pub.doi}
               venue={pub.venue}
               type={pub.type}
+              year={pub.year}
               alt=""
               size="sm"
             />
@@ -498,6 +499,7 @@ export function PublicationsSection() {
                         doi={pub.doi}
                         venue={pub.venue}
                         type={pub.type}
+                        year={pub.year}
                         alt=""
                         size="sm"
                       />
