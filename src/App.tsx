@@ -1,5 +1,4 @@
 import { useEffect, useState, type MouseEvent } from 'react';
-import { flushSync } from 'react-dom';
 import { AiPage } from './components/AiPage';
 import { AwardsSection } from './components/AwardsSection';
 import { BooksEditorialSection } from './components/BooksEditorialSection';
@@ -9,7 +8,6 @@ import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
 import { MetricsCharts } from './components/MetricsCharts';
 import { ParticleStage } from './components/ParticleStage';
-import { ProfessorChat } from './components/ProfessorChat';
 import { ProjectsSection } from './components/ProjectsSection';
 import { PublicationsSection } from './components/PublicationsSection';
 import { ResearchSection } from './components/ResearchSection';
@@ -85,70 +83,45 @@ export default function App() {
 
   const selectSection = (path: PageRoute, scrollToContent?: boolean) => {
     const leavingAi = route === '/ai' && path !== '/ai';
-    const enteringAi = path === '/ai' && route !== '/ai';
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isBelowHero = window.scrollY > window.innerHeight * 0.6;
 
-    const applyRouteChange = (sync: boolean) => {
-      const updateState = () => {
-        if (path !== route) setRoute(path);
-      };
-
-      if (path !== route) {
-        if (sync) flushSync(updateState);
-        else updateState();
-
-        if (path === '/ai') {
-          window.history.pushState(null, '', '/ai');
-          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-          return;
-        }
-        const nextUrl = path === '/' ? '/' : `/#${path.slice(1)}`;
-        window.history[leavingAi ? 'pushState' : 'replaceState'](null, '', nextUrl);
-      }
-
+    if (path !== route) {
+      setRoute(path);
       if (path === '/ai') {
+        window.history.pushState(null, '', '/ai');
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         return;
       }
+      const nextUrl = path === '/' ? '/' : `/#${path.slice(1)}`;
+      window.history[leavingAi ? 'pushState' : 'replaceState'](null, '', nextUrl);
+    }
 
-      if (leavingAi) {
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        if (scrollToContent && path !== '/') {
-          window.requestAnimationFrame(() => {
-            document
-              .getElementById('section-content')
-              ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-          });
-        }
-        return;
-      }
+    if (path === '/ai') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
 
-      if (scrollToContent || (isBelowHero && path !== '/')) {
+    if (leavingAi) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      if (scrollToContent && path !== '/') {
         window.requestAnimationFrame(() => {
           document
             .getElementById('section-content')
             ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
         });
-      } else if (path === '/' && isBelowHero) {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }
-    };
+      return;
+    }
 
-    const docEl = document.documentElement;
-    const docWithVT = document as Document & {
-      startViewTransition?: (cb: () => void) => { finished?: Promise<void> };
-    };
-    if ((enteringAi || leavingAi) && !prefersReducedMotion && typeof docWithVT.startViewTransition === 'function') {
-      docEl.dataset.vt = enteringAi ? 'to-ai' : 'from-ai';
-      const transition = docWithVT.startViewTransition(() => {
-        applyRouteChange(true);
+    if (scrollToContent || (isBelowHero && path !== '/')) {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById('section-content')
+          ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
       });
-      transition?.finished?.finally(() => {
-        delete docEl.dataset.vt;
-      });
-    } else {
-      applyRouteChange(false);
+    } else if (path === '/' && isBelowHero) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -202,8 +175,6 @@ export default function App() {
       </main>
 
       <Footer />
-
-      <ProfessorChat onNavigate={handleLinkClick} />
     </div>
   );
 }

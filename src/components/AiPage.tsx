@@ -37,13 +37,9 @@ export function AiPage({ onNavigate }: AiPageProps) {
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Prevent browser auto-scrolling the viewport during the View Transition when focusing composer
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    const timer = window.setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 120);
-    return () => window.clearTimeout(timer);
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   // Auto-grow composer height smoothly up to 120px without layout jitter
@@ -366,9 +362,6 @@ export function AiPage({ onNavigate }: AiPageProps) {
               <ArrowUp className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-2 text-center font-mono text-[11px] text-[#737373]">
-            Answers strictly from Prof. Amit Kumar’s verified portfolio data.
-          </p>
         </form>
       </footer>
     </div>

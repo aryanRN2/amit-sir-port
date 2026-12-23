@@ -4,7 +4,11 @@ declare const process: {
   env: Record<string, string | undefined>;
 };
 
-export async function POST(request: Request): Promise<Response> {
+export const config = {
+  runtime: 'edge',
+};
+
+export default async function handler(request: Request): Promise<Response> {
   return handleChatRequest(request, {
     apiKey: process.env.NVIDIA_API_KEY,
     model: process.env.NVIDIA_MODEL,
