@@ -15,17 +15,13 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-20 py-14 sm:py-24">
+    <section id="contact" className="scroll-mt-20 py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
-            <p className="label-mono">Correspondence</p>
-            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+            <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
               Contact
             </h2>
-            <p className="mt-4 max-w-[44ch] text-[17px] font-light leading-[1.65] text-[var(--muted)]">
-              Open to international research collaborations, Earth observation consortia, invited lectures, and prospective Ph.D. / postdoctoral inquiries in Geography, Remote Sensing, GIS, and Landscape Ecology.
-            </p>
           </div>
 
           <div className="space-y-10 md:col-span-7">

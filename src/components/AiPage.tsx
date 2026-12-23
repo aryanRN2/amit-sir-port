@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUp, RotateCcw } from 'lucide-react';
 import type { PageRoute } from '../App';
-import { PROFILE } from '../data/profile';
 import {
   MAX_QUESTION_LENGTH,
   ROUTE_LABELS,
@@ -17,6 +16,7 @@ import {
   renderSafeMarkdown,
   type ChatMessage,
 } from './chatShared';
+import { AiLoader } from './ui/ai-loader';
 import { SiriWave } from './ui/siri-wave';
 
 interface AiPageProps {
@@ -271,20 +271,10 @@ export function AiPage({ onNavigate }: AiPageProps) {
                         : 'border-t border-black/[0.08] pt-5 first:border-t-0 first:pt-0'
                     }
                   >
-                    {!isUser && (
-                      <div className="mb-2 flex items-center gap-2">
-                        {!msg.isError && (
-                          <img
-                            src={PROFILE.photoUrl}
-                            alt=""
-                            aria-hidden="true"
-                            className="h-5 w-5 shrink-0 rounded-full object-cover object-top"
-                          />
-                        )}
-                        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#666666]">
-                          {msg.isError ? 'Notice' : 'Amit Kumar’s AI'}
-                        </p>
-                      </div>
+                    {!isUser && msg.isError && (
+                      <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#666666]">
+                        Notice
+                      </p>
                     )}
                     {isUser ? (
                       <p className="text-[15px] leading-[1.6] text-[#111111] sm:text-[16px]">
@@ -313,18 +303,7 @@ export function AiPage({ onNavigate }: AiPageProps) {
 
               {loading && (
                 <article className="border-t border-black/[0.08] pt-5">
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <img
-                      src={PROFILE.photoUrl}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-5 w-5 shrink-0 rounded-full object-cover object-top"
-                    />
-                    <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#666666]">
-                      Amit Kumar’s AI
-                    </p>
-                  </div>
-                  <p className="text-[15px] text-[#555555]">Thinking…</p>
+                  <AiLoader text="Thinking" size={34} />
                 </article>
               )}
             </div>

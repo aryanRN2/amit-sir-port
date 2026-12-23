@@ -25,15 +25,12 @@ export function ProjectsSection() {
   };
 
   return (
-    <section id="projects" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+    <section id="projects" className="scroll-mt-20 border-b border-[var(--rule)] py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="flex flex-col justify-between gap-6 pb-8 lg:flex-row lg:items-end">
-          <div>
-            <p className="label-mono">Sponsored Research</p>
-            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-              Funded Projects
-            </h2>
-          </div>
+          <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+            Funded Projects
+          </h2>
 
           <div className="flex flex-wrap gap-6" role="group" aria-label="Filter projects by funding agency">
             {AGENCY_FILTERS.map((item) => {

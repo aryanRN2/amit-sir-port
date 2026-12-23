@@ -3,12 +3,11 @@ import { OrgLogo } from './OrgLogo';
 
 export function AwardsSection() {
   return (
-    <section id="awards" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+    <section id="awards" className="scroll-mt-20 border-b border-[var(--rule)] py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
-            <p className="label-mono">Honors &amp; Distinctions</p>
-            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+            <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
               Awards &amp; Fellowships
             </h2>
           </div>

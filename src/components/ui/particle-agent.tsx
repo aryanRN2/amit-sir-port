@@ -274,6 +274,7 @@ uniform float uDensity;
 uniform vec3 uColor;
 uniform float uOpacity;
 uniform float uLogo;
+uniform float uScatter;
 
 varying float vAlpha;
 varying vec3 vColor;
@@ -634,7 +635,25 @@ void main() {
   float near = exp(-dot(away, away) * 14.0) * uPointer.z * (1.0 - isLimb);
   screen += normalize(away + 0.0001) * near * 0.09;
 
-  gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
+  // Scroll scatter: burst particles organically across the viewport with random drifting
+  // motion as the user scrolls down, then swirl smoothly back into the shape at the top.
+  vec2 scatterHome = (aSeed.xy * 2.0 - 1.0) * 1.08;
+  vec2 scatterDrift = vec2(
+    sin(uTime * (0.42 + aSeed.z * 0.72) + aSeed.x * 12.566) * 0.11 +
+    cos(uTime * (0.28 + aSeed.y * 0.55) + aSeed.z * 9.424) * 0.05,
+    cos(uTime * (0.38 + aSeed.x * 0.68) + aSeed.y * 12.566) * 0.11 +
+    sin(uTime * (0.31 + aSeed.z * 0.52) + aSeed.x * 6.283) * 0.05
+  );
+  float easeScatter = uScatter * uScatter * (3.0 - 2.0 * uScatter);
+  // Subtle outward radial swirl during mid-transition so breakup & reform feel fluid
+  float midScatter = 4.0 * easeScatter * (1.0 - easeScatter);
+  float swirlAngle = (aSeed.z - 0.5) * 1.6 * midScatter;
+  float sc = cos(swirlAngle);
+  float ss = sin(swirlAngle);
+  vec2 swirlScreen = vec2(sc * screen.x - ss * screen.y, ss * screen.x + sc * screen.y);
+  vec2 formedClip = uCenter + swirlScreen * uScale;
+  vec2 scatteredClip = scatterHome + scatterDrift;
+  gl_Position = vec4(mix(formedClip, scatteredClip, easeScatter), 0.0, 1.0);
 
   // LIGHTING
   vec3 toCamera = normalize(vec3(-p.xy, CAMERA - p.z));
@@ -695,7 +714,7 @@ void main() {
   float fxSize = uDpr * (1.0 + 0.8 * aSeed.y);
   gl_PointSize = mix(bodySize, max(bodySize, fxSize), isHand * max(max(lineW, ringW), dusty));
   gl_PointSize = mix(gl_PointSize, fxSize, hugW);
-  vAlpha = clamp(light, 0.0, 1.0) * uOpacity;
+  vAlpha = clamp(light, 0.0, 1.0) * uOpacity * mix(1.0, 0.28, easeScatter);
 }
 `;
 
@@ -956,6 +975,7 @@ interface MouthShape {
 interface Options {
   reduced: boolean;
   pointer: { readonly current: PointerState };
+  scrollScatter?: { readonly current: number };
   level: { readonly current: number };
   color: [number, number, number];
   opacity: number;
@@ -979,6 +999,7 @@ function createFigure(
   {
     reduced,
     pointer,
+    scrollScatter,
     level,
     color: initialColor,
     opacity: initialOpacity,
@@ -1100,6 +1121,7 @@ function createFigure(
   const uColor = uniform("uColor");
   const uOpacity = uniform("uOpacity");
   const uLogo = uniform("uLogo");
+  const uScatter = uniform("uScatter");
   const patternNames = Object.keys(PATTERNS) as PatternState[];
   const patternUniforms = patternNames.map((name) => uniform(PATTERNS[name]));
   const weights = patternNames.map(() => 0);
@@ -1139,6 +1161,7 @@ function createFigure(
   let rippleAge = 100;
   let rippleStrength = 0;
   let loud = 0;
+  let scatter = 0;
 
   const currentMaxReachX = () => {
     if (!frame.width || !frame.unit) return 0;
@@ -1162,6 +1185,8 @@ function createFigure(
 
     const ease = Math.min(1, dt * 2.8);
     logoWeight += ((activeForm === "bust" ? 0 : 1) - logoWeight) * ease;
+    const targetScatter = reduced ? 0 : clamp(scrollScatter?.current ?? 0, 0, 1);
+    scatter += (targetScatter - scatter) * Math.min(1, dt * 6.5);
     patternNames.forEach((name, i) => {
       weights[i] += ((state === name ? 1 : 0) - weights[i]) * ease;
     });
@@ -1212,6 +1237,7 @@ function createFigure(
     gl.uniform3f(uColor, color[0], color[1], color[2]);
     gl.uniform1f(uOpacity, opacity);
     gl.uniform1f(uLogo, logoWeight);
+    gl.uniform1f(uScatter, scatter);
 
     if (!r) {
       gl.uniform4f(uArm[0], armRight.hx, armRight.hy, armRight.reach, armRight.bend);
@@ -1463,6 +1489,8 @@ export interface ParticleAgentProps {
   /** Enable articulated arms and floating research/chart/manuscript frames per state. */
   interactiveRig?: boolean;
   pointerRef?: { readonly current: PointerState };
+  /** 0 = formed bust/logo, 1 = scattered across the viewport with drifting random motion */
+  scrollScatterRef?: { readonly current: number };
   className?: string;
 }
 
@@ -1478,6 +1506,7 @@ export function ParticleAgent({
   transparent = false,
   interactiveRig = false,
   pointerRef,
+  scrollScatterRef,
   className,
 }: ParticleAgentProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -1495,6 +1524,7 @@ export function ParticleAgent({
     const figure = createFigure(el, {
       reduced,
       pointer: activePointer,
+      scrollScatter: scrollScatterRef,
       level: loudness,
       color,
       opacity,

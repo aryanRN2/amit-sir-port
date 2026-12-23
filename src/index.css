@@ -150,3 +150,68 @@ textarea.ai-composer-input:focus,
 textarea.ai-composer-input:focus-visible {
   outline: none;
 }
+
+/* Circular rotating AI thinking orb (tuned for crisp white /ai canvas) */
+@keyframes ai-loader-rotate {
+  0% {
+    transform: rotate(0deg);
+    box-shadow:
+      0 2px 6px 0 rgba(255, 255, 255, 0.9) inset,
+      0 6px 14px 0 rgba(196, 108, 255, 0.65) inset,
+      0 12px 22px 0 rgba(56, 168, 255, 0.52) inset,
+      0 0 12px -2px rgba(138, 120, 255, 0.28);
+  }
+  50% {
+    transform: rotate(180deg);
+    box-shadow:
+      0 2px 6px 0 rgba(255, 255, 255, 0.9) inset,
+      0 6px 14px 0 rgba(255, 148, 56, 0.62) inset,
+      0 12px 22px 0 rgba(36, 200, 104, 0.5) inset,
+      0 0 12px -2px rgba(56, 189, 248, 0.28);
+  }
+  100% {
+    transform: rotate(360deg);
+    box-shadow:
+      0 2px 6px 0 rgba(255, 255, 255, 0.9) inset,
+      0 6px 14px 0 rgba(196, 108, 255, 0.65) inset,
+      0 12px 22px 0 rgba(56, 168, 255, 0.52) inset,
+      0 0 12px -2px rgba(138, 120, 255, 0.28);
+  }
+}
+
+@keyframes ai-loader-letter {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: translateY(0);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+  55% {
+    opacity: 0.65;
+    transform: translateY(0);
+  }
+}
+
+.ai-loader-orb {
+  animation: ai-loader-rotate 3.2s linear infinite;
+}
+
+.ai-loader-letter {
+  animation: ai-loader-letter 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-loader-orb {
+    animation: none;
+    box-shadow:
+      0 4px 10px 0 rgba(196, 108, 255, 0.55) inset,
+      0 8px 16px 0 rgba(56, 168, 255, 0.45) inset;
+  }
+  .ai-loader-letter {
+    animation: none;
+    opacity: 0.85;
+  }
+}

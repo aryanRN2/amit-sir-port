@@ -11,11 +11,10 @@ export function BooksEditorialSection() {
   const shownCount = TOP_PEER_REVIEW_VENUES.slice(0, 8).reduce((s, v) => s + v.count, 0);
 
   return (
-    <section id="editorial" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+    <section id="editorial" className="scroll-mt-20 border-b border-[var(--rule)] py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
-        <p className="label-mono">Scholarly Leadership</p>
-        <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-          Edited Books, Editorial Boards &amp; Peer Review
+        <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+          Books, Editorial &amp; Peer Review
         </h2>
 
         <div className="mt-12 grid grid-cols-1 gap-12 border-t border-[var(--rule)] pt-10 md:grid-cols-2 md:gap-10">
@@ -38,7 +37,7 @@ export function BooksEditorialSection() {
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.06em] text-[var(--muted)]">
                     <OrgLogo name={book.publisher} size="sm" />
-                    <span>{book.publisher} · {book.year} · Edited Volume</span>
+                    <span>{book.publisher} · {book.year}</span>
                   </p>
                   <h3 className="mt-2.5 text-[21px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink)]">
                     {book.title}
@@ -100,7 +99,7 @@ export function BooksEditorialSection() {
           <div className="lg:col-span-6 lg:border-l lg:border-[var(--rule)] lg:pl-10">
             <h3 className="label-mono mb-2">Peer Review Venues</h3>
             <p className="mb-6 text-[15px] font-light text-[var(--muted)]">
-              Top reviewed journals from {PEER_REVIEW_SUMMARY.source} ({PEER_REVIEW_SUMMARY.totalJournals} journals total).
+              {PEER_REVIEW_SUMMARY.totalJournals} journals · ORCID verified
             </p>
             <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
               {TOP_PEER_REVIEW_VENUES.slice(0, 8).map((v) => (

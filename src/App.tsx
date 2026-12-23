@@ -141,7 +141,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
       <ParticleStage currentRoute={route} onNavigate={handleLinkClick} />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative z-10 flex-1">
         <div id="section-content" key={route} className="section-enter scroll-mt-0">
           {route === '/' && (
             <>
@@ -174,7 +174,9 @@ export default function App() {
         </div>
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }

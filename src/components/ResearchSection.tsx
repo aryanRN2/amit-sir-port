@@ -3,17 +3,13 @@ import { OrgLogo } from './OrgLogo';
 
 export function ResearchSection() {
   return (
-    <section id="research" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+    <section id="research" className="scroll-mt-20 border-b border-[var(--rule)] py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
-            <p className="label-mono">Core Domains</p>
-            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+            <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
               Research Pillars
             </h2>
-            <p className="mt-4 max-w-[34ch] text-[15px] font-light leading-[1.6] text-[var(--muted)]">
-              Bridging satellite physics, ecosystem ecology, urban morphology, and machine learning.
-            </p>
           </div>
 
           <div className="md:col-span-8">
@@ -42,8 +38,8 @@ export function ResearchSection() {
           </div>
         </div>
 
-        <div className="mt-20 border-t border-[var(--rule)] pt-12">
-          <h3 className="label-mono mb-8">Earth Observation Missions &amp; National Observatories</h3>
+        <div className="mt-16 border-t border-[var(--rule)] pt-10">
+          <h3 className="label-mono mb-8">Missions &amp; Observatories</h3>
           <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {SENSOR_MISSIONS.map((m) => (
               <div key={m.name} className="border-t border-[var(--rule)] pt-4">

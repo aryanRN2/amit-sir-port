@@ -176,6 +176,17 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
     return !isHome || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
   const pointerRef = useRef<PointerState>({ x: 0, y: 0, on: false });
+  const scrollScatterRef = useRef(0);
+
+  useEffect(() => {
+    const updateScatter = () => {
+      const span = Math.max(260, window.innerHeight * 0.72);
+      scrollScatterRef.current = Math.min(1, Math.max(0, window.scrollY / span));
+    };
+    updateScatter();
+    window.addEventListener('scroll', updateScatter, { passive: true });
+    return () => window.removeEventListener('scroll', updateScatter);
+  }, []);
 
   useEffect(() => {
     if (textVisible) return;
@@ -214,13 +225,17 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
       className="relative flex min-h-[100svh] flex-col overflow-hidden border-b border-[var(--rule)]"
       onPointerMove={(event) => {
         if (event.pointerType === 'touch') return;
-        pointerRef.current = { x: event.clientX, y: event.clientY, on: resting };
+        pointerRef.current = {
+          x: event.clientX,
+          y: event.clientY,
+          on: resting && scrollScatterRef.current < 0.15,
+        };
       }}
       onPointerLeave={() => {
         pointerRef.current = { ...pointerRef.current, on: false };
       }}
     >
-      {/* Stationary full-screen Particle Agent — hover previews on the bust; click morphs dots into the section logo */}
+      {/* Fixed full-viewport Particle Agent — forms bust/logo at top, scatters into drifting dust on scroll */}
       <ParticleAgent
         state={activeState}
         form={activeForm}
@@ -228,7 +243,8 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
         color={PARTICLE_COLOR}
         opacity={0.82}
         pointerRef={pointerRef}
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-25 sm:opacity-35 lg:opacity-100"
+        scrollScatterRef={scrollScatterRef}
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-25 sm:opacity-35 lg:opacity-100"
       />
 
       {/* Stable flanking editorial layout — updates cleanly to match the active section */}

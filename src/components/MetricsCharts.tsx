@@ -64,15 +64,12 @@ export function MetricsCharts() {
   const tickFontSize = isNarrow ? 11 : 13;
 
   return (
-    <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-14 sm:py-24">
+    <section id="metrics" className="scroll-mt-20 border-b border-[var(--rule)] py-12 sm:py-16">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-8 sm:flex-row sm:items-end">
-          <div>
-            <p className="label-mono">Scholarly Trajectory</p>
-            <h2 className="mt-3 text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
-              Output &amp; Citation Trends
-            </h2>
-          </div>
+        <div className="flex flex-col justify-between gap-4 border-b border-[var(--rule)] pb-6 sm:flex-row sm:items-end">
+          <h2 className="text-[28px] font-light leading-[1.15] tracking-[-0.025em] text-[var(--ink)] sm:text-[34px]">
+            Output &amp; Citation Trends
+          </h2>
           <p className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
             {BIBLIOMETRICS.oaCount} open-access records · OpenAlex A5086897047
           </p>

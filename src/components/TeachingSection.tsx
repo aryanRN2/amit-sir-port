@@ -89,7 +89,7 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
 
         {/* Courses in two clean collapsible groups */}
         <div id="courses" className="mt-8 scroll-mt-20 border-t border-[var(--rule)] pt-8">
-          <h3 className="label-mono mb-6">Courses Taught at BHU</h3>
+          <h3 className="label-mono mb-6">Courses</h3>
           <div className="max-w-[720px] space-y-8">
             <CourseGroup
               heading="Core"
@@ -221,10 +221,9 @@ export function TeachingSection({ onNavigate }: TeachingSectionProps) {
 
         {/* Administration */}
         <div id="administration" className="mt-14 scroll-mt-20 border-t border-[var(--rule)] pt-10">
-          <h3 className="text-[24px] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink)] sm:text-[28px]">
+          <h3 className="mb-6 text-[24px] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink)] sm:text-[28px]">
             Administration
           </h3>
-          <p className="label-mono mt-2 mb-6">Administrative &amp; External Advisory Roles</p>
           <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
             {ADMIN_AND_ADVISORY.map((item) => (
               <li
