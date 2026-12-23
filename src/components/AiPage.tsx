@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -17,7 +18,6 @@ import {
   type ChatMessage,
 } from './chatShared';
 import { AiLoader } from './ui/ai-loader';
-import { SiriWave } from './ui/siri-wave';
 
 interface AiPageProps {
   onNavigate: (
@@ -30,12 +30,21 @@ export function AiPage({ onNavigate }: AiPageProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const latestReplyRef = useRef<HTMLElement>(null);
+  const landingOrbRef = useRef<HTMLDivElement>(null);
+  const thinkingOrbRef = useRef<HTMLDivElement>(null);
+  const flyingOrbRef = useRef<HTMLDivElement>(null);
+  const pendingFlipFromRef = useRef<DOMRect | null>(null);
   const shouldAutoScrollRef = useRef(true);
   const msgCounterRef = useRef(0);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(false);
+  const [orbFlight, setOrbFlight] = useState<{
+    from: { cx: number; cy: number; size: number };
+    to: { cx: number; cy: number; size: number };
+  } | null>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -50,16 +59,23 @@ export function AiPage({ onNavigate }: AiPageProps) {
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
   }, [draft]);
 
-  // Smoothly track bottom only when user is already near the bottom
+  // Scroll to bottom when sending or thinking; scroll to the TOP of a new assistant
+  // reply so long answers start cleanly in view and reveal downward.
   useEffect(() => {
     if (messages.length === 0 && !loading) return;
     const scroller = scrollContainerRef.current;
     if (!scroller || !shouldAutoScrollRef.current) return;
+
+    const lastMsg = messages[messages.length - 1];
     window.requestAnimationFrame(() => {
-      scroller.scrollTo({
-        top: scroller.scrollHeight,
-        behavior: 'smooth',
-      });
+      if (!loading && lastMsg?.role === 'assistant' && !lastMsg.isError && latestReplyRef.current) {
+        const containerTop = scroller.getBoundingClientRect().top;
+        const replyTop = latestReplyRef.current.getBoundingClientRect().top;
+        const targetTop = Math.max(0, scroller.scrollTop + (replyTop - containerTop) - 68);
+        scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
+      } else {
+        scroller.scrollTo({ top: scroller.scrollHeight, behavior: 'smooth' });
+      }
     });
   }, [messages, loading]);
 
@@ -70,7 +86,75 @@ export function AiPage({ onNavigate }: AiPageProps) {
     shouldAutoScrollRef.current = distanceFromBottom < 120;
   };
 
+  // Seamlessly fly & shrink the centered landing orb into the Thinking slot on the first question
+  useLayoutEffect(() => {
+    const fromRect = pendingFlipFromRef.current;
+    if (!fromRect || !loading || messages.length !== 1) return;
+    pendingFlipFromRef.current = null;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const targetEl = thinkingOrbRef.current;
+    if (prefersReduced || !targetEl) return;
+
+    const toRect = targetEl.getBoundingClientRect();
+    setOrbFlight({
+      from: {
+        cx: fromRect.left + fromRect.width / 2,
+        cy: fromRect.top + fromRect.height / 2,
+        size: fromRect.width,
+      },
+      to: {
+        cx: toRect.left + toRect.width / 2,
+        cy: toRect.top + toRect.height / 2,
+        size: toRect.width,
+      },
+    });
+  }, [loading, messages.length]);
+
+  useEffect(() => {
+    if (!orbFlight || !flyingOrbRef.current) return;
+    const el = flyingOrbRef.current;
+    const dx = orbFlight.to.cx - orbFlight.from.cx;
+    const dy = orbFlight.to.cy - orbFlight.from.cy;
+    const endScale = orbFlight.to.size / Math.max(1, orbFlight.from.size);
+
+    const anim = el.animate(
+      [
+        { transform: 'translate3d(0px, 0px, 0) scale(1)', opacity: 1 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${endScale})`, opacity: 1 },
+      ],
+      {
+        duration: 640,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards',
+      }
+    );
+
+    let cancelled = false;
+    anim.finished
+      .then(() => {
+        if (!cancelled) setOrbFlight(null);
+      })
+      .catch(() => {
+        if (!cancelled) setOrbFlight(null);
+      });
+
+    return () => {
+      cancelled = true;
+      anim.cancel();
+    };
+  }, [orbFlight]);
+
+  // Cancel flight cleanly if a fast deterministic refusal finishes before the flight ends
+  useEffect(() => {
+    if (!loading && orbFlight) {
+      setOrbFlight(null);
+    }
+  }, [loading, orbFlight]);
+
   const handleReset = () => {
+    pendingFlipFromRef.current = null;
+    setOrbFlight(null);
     setMessages([]);
     setDraft('');
     shouldAutoScrollRef.current = true;
@@ -80,6 +164,11 @@ export function AiPage({ onNavigate }: AiPageProps) {
   const sendQuestion = async (rawQuestion: string) => {
     const question = rawQuestion.trim();
     if (!question || loading) return;
+
+    // Capture the centered orb's exact viewport rect before React switches from landing to chat
+    if (messages.length === 0 && landingOrbRef.current) {
+      pendingFlipFromRef.current = landingOrbRef.current.getBoundingClientRect();
+    }
 
     shouldAutoScrollRef.current = true;
     const userMsg: ChatMessage = {
@@ -165,14 +254,21 @@ export function AiPage({ onNavigate }: AiPageProps) {
 
   return (
     <div className="ai-page-enter relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-[#111111]">
-      {/* Subtle dimmed Siri Wave backdrop once conversation starts */}
-      {hasMessages && (
-        <div className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden">
-          <SiriWave
-            theme="light"
-            active={loading}
-            dimmed
-            className="h-[260px] w-full max-w-[920px] sm:h-[300px]"
+      {/* Fixed FLIP clone smoothly shrinking the 160px hero orb into the 34px Thinking slot */}
+      {orbFlight && (
+        <div
+          ref={flyingOrbRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed z-30 origin-center"
+          style={{
+            left: orbFlight.from.cx - orbFlight.from.size / 2,
+            top: orbFlight.from.cy - orbFlight.from.size / 2,
+            width: orbFlight.from.size,
+            height: orbFlight.from.size,
+          }}
+        >
+          <div
+            className="ai-loader-orb h-full w-full rounded-full bg-white"
           />
         </div>
       )}
@@ -227,30 +323,39 @@ export function AiPage({ onNavigate }: AiPageProps) {
                   className="font-light tracking-[-0.04em] text-[#111111]"
                   style={{ fontSize: 'clamp(28px, 4.4vw, 48px)', lineHeight: 1.08 }}
                 >
-                  I am Amit Kumar’s AI assistant
+                  {'I am Amit Kumar’s AI assistant'.split(' ').map((word, i) => (
+                    <span
+                      key={`${word}-${i}`}
+                      className="ai-blur-word"
+                      style={{ animationDelay: `${80 + i * 75}ms` }}
+                    >
+                      {word}
+                      {i < 5 ? ' ' : ''}
+                    </span>
+                  ))}
                 </h1>
-                <p className="mt-2.5 text-[15px] leading-[1.55] text-[#555555]">
+                <p
+                  className="ai-blur-in mt-2.5 text-[15px] leading-[1.55] text-[#555555]"
+                  style={{ animationDelay: '460ms' }}
+                >
                   Ask me about his research, projects, publications, awards, or contact.
                 </p>
               </div>
 
-              {/* Unobstructed WebGL Siri Wave in normal flex flow */}
-              <div className="flex w-full items-center justify-center overflow-hidden">
-                <SiriWave
-                  theme="light"
-                  active={loading}
-                  className="h-[180px] w-full max-w-[780px] sm:h-[250px]"
-                />
+              {/* Centered animated AI orb */}
+              <div className="flex w-full items-center justify-center py-6 sm:py-8">
+                <AiLoader text="" size={160} orbRef={landingOrbRef} />
               </div>
 
               {/* Quiet starter chips cleanly below the wave */}
               <div className="flex flex-wrap items-center justify-center gap-2">
-                {STARTER_PROMPTS.slice(0, 4).map((prompt) => (
+                {STARTER_PROMPTS.slice(0, 4).map((prompt, i) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => void sendQuestion(prompt)}
-                    className="min-h-[36px] cursor-pointer rounded-full border border-black/[0.10] bg-white/85 px-3.5 text-[13px] text-[#333333] backdrop-blur-md transition-colors hover:border-black/30 hover:text-[#111111]"
+                    className="ai-blur-in min-h-[36px] cursor-pointer rounded-full border border-black/[0.10] bg-white/85 px-3.5 text-[13px] text-[#333333] backdrop-blur-md transition-colors hover:border-black/30 hover:text-[#111111]"
+                    style={{ animationDelay: `${560 + i * 65}ms` }}
                   >
                     {prompt}
                   </button>
@@ -259,12 +364,14 @@ export function AiPage({ onNavigate }: AiPageProps) {
             </div>
           ) : (
             <div className="mx-auto w-full max-w-[680px] space-y-6 py-4">
-              {messages.map((msg) => {
+              {messages.map((msg, idx) => {
                 const isUser = msg.role === 'user';
+                const isLatestAssistant = !isUser && !msg.isError && idx === messages.length - 1;
                 const routeLabel = msg.suggestedRoute ? ROUTE_LABELS[msg.suggestedRoute] : undefined;
                 return (
                   <article
                     key={msg.id}
+                    ref={isLatestAssistant ? latestReplyRef : undefined}
                     className={
                       isUser
                         ? 'ml-auto w-fit max-w-[85%] rounded-2xl border border-black/[0.08] bg-[#F5F5F4] px-4 py-2.5 text-[#111111]'
@@ -283,13 +390,16 @@ export function AiPage({ onNavigate }: AiPageProps) {
                     ) : (
                       <div className="space-y-3">
                         <div className={msg.isError ? 'text-[#555555]' : ''}>
-                          {renderSafeMarkdown(msg.content, 'light')}
+                          {renderSafeMarkdown(msg.content, 'light', isLatestAssistant)}
                         </div>
                         {msg.suggestedRoute && routeLabel && !msg.isError && (
                           <a
                             href={`#${msg.suggestedRoute.slice(1)}`}
                             onClick={onNavigate(msg.suggestedRoute, { scrollToContent: true })}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 font-mono text-[12px] text-[#111111] transition-colors hover:border-black/35"
+                            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/[0.12] bg-white px-3.5 font-mono text-[12px] text-[#111111] transition-colors hover:border-black/35 ${
+                              isLatestAssistant ? 'ai-blur-in' : ''
+                            }`}
+                            style={isLatestAssistant ? { animationDelay: '450ms' } : undefined}
                           >
                             <span>{routeLabel}</span>
                             <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
@@ -303,7 +413,13 @@ export function AiPage({ onNavigate }: AiPageProps) {
 
               {loading && (
                 <article className="border-t border-black/[0.08] pt-5">
-                  <AiLoader text="Thinking" size={34} />
+                  <AiLoader
+                    text="Thinking"
+                    size={34}
+                    orbRef={thinkingOrbRef}
+                    orbHidden={Boolean(orbFlight)}
+                    textDelayMs={messages.length === 1 ? 260 : 0}
+                  />
                 </article>
               )}
             </div>

@@ -215,3 +215,60 @@ textarea.ai-composer-input:focus-visible {
     opacity: 0.85;
   }
 }
+
+/* Apple Intelligence–style word-by-word blur reveal (no cursor) */
+@keyframes ai-word-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.ai-blur-word {
+  display: inline;
+  animation: ai-word-blur-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, filter, transform;
+}
+
+.ai-blur-in {
+  animation: ai-word-blur-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, filter, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-blur-word,
+  .ai-blur-in {
+    animation: none;
+  }
+}
+
+/* Smooth blur-to-sharp reveal when switching hero stage sections */
+@keyframes stage-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.stage-blur-enter {
+  animation: stage-blur-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, filter, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-blur-enter {
+    animation: none;
+  }
+}

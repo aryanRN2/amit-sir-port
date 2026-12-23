@@ -205,10 +205,10 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
     : [{ path: '/' as PageRoute, label: 'Overview', state: 'idle' as ParticleAgentState }, ...NAV_ITEMS];
 
   const revealClass = (delayClass: string) =>
-    `transition-[opacity,transform] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${delayClass} ${
+    `transition-[opacity,transform,filter] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${delayClass} ${
       textVisible
-        ? 'translate-y-0 opacity-100 pointer-events-auto'
-        : 'translate-y-3 opacity-0 pointer-events-none'
+        ? 'translate-y-0 opacity-100 blur-0 pointer-events-auto'
+        : 'translate-y-3 opacity-0 blur-[10px] pointer-events-none'
     }`;
 
   const scrollToContent = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -251,7 +251,7 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
       <div className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-between px-4 py-10 sm:px-8 sm:py-12">
         <div
           key={currentRoute}
-          className="section-enter grid flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8"
+          className="stage-blur-enter grid flex-1 grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8"
         >
           {/* Left Side — Professor identity on Overview; section-specific context on other pages */}
           <div className={`min-w-0 lg:col-span-4 ${revealClass('delay-0')}`}>

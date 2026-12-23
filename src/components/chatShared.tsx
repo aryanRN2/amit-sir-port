@@ -39,7 +39,35 @@ function isSafeUrl(raw: string): boolean {
   }
 }
 
-function renderInline(text: string, keyPrefix: string, isDark: boolean): ReactNode[] {
+function wrapBlurWords(
+  text: string,
+  keyPrefix: string,
+  counter: { value: number; stepMs: number }
+): ReactNode[] {
+  const parts = text.split(/(\s+)/);
+  return parts.map((part, i) => {
+    if (!part) return null;
+    if (/^\s+$/.test(part)) return part;
+    const delay = Math.min(counter.value * counter.stepMs, 2600);
+    counter.value += 1;
+    return (
+      <span
+        key={`${keyPrefix}-w-${i}`}
+        className="ai-blur-word"
+        style={{ animationDelay: `${delay}ms` }}
+      >
+        {part}
+      </span>
+    );
+  });
+}
+
+function renderInline(
+  text: string,
+  keyPrefix: string,
+  isDark: boolean,
+  blurCounter?: { value: number; stepMs: number }
+): ReactNode[] {
   const nodes: ReactNode[] = [];
   const pattern = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`/g;
   let lastIndex = 0;
@@ -54,13 +82,17 @@ function renderInline(text: string, keyPrefix: string, isDark: boolean): ReactNo
 
   while ((match = pattern.exec(text)) !== null) {
     if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
+      const chunk = text.slice(lastIndex, match.index);
+      nodes.push(
+        blurCounter ? wrapBlurWords(chunk, `${keyPrefix}-t-${tokenIdx}`, blurCounter) : chunk
+      );
     }
 
     const key = `${keyPrefix}-${tokenIdx++}`;
     if (match[1] !== undefined && match[2] !== undefined) {
       const label = match[1];
       const url = match[2];
+      const labelNode = blurCounter ? wrapBlurWords(label, `${key}-l`, blurCounter) : label;
       if (isSafeUrl(url)) {
         const isExternal = /^https?:/i.test(url);
         nodes.push(
@@ -71,22 +103,28 @@ function renderInline(text: string, keyPrefix: string, isDark: boolean): ReactNo
             rel={isExternal ? 'noopener noreferrer' : undefined}
             className={linkClass}
           >
-            {label}
+            {labelNode}
           </a>
         );
       } else {
-        nodes.push(label);
+        nodes.push(<span key={key}>{labelNode}</span>);
       }
     } else if (match[3] !== undefined) {
+      const strongNode = blurCounter
+        ? wrapBlurWords(match[3], `${key}-b`, blurCounter)
+        : match[3];
       nodes.push(
         <span key={key} className={strongClass}>
-          {match[3]}
+          {strongNode}
         </span>
       );
     } else if (match[4] !== undefined) {
+      const codeNode = blurCounter
+        ? wrapBlurWords(match[4], `${key}-c`, blurCounter)
+        : match[4];
       nodes.push(
         <code key={key} className={codeClass}>
-          {match[4]}
+          {codeNode}
         </code>
       );
     }
@@ -95,13 +133,23 @@ function renderInline(text: string, keyPrefix: string, isDark: boolean): ReactNo
   }
 
   if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
+    const tail = text.slice(lastIndex);
+    nodes.push(
+      blurCounter ? wrapBlurWords(tail, `${keyPrefix}-tail`, blurCounter) : tail
+    );
   }
   return nodes;
 }
 
-export function renderSafeMarkdown(content: string, tone: 'light' | 'dark' = 'light'): ReactNode {
+export function renderSafeMarkdown(
+  content: string,
+  tone: 'light' | 'dark' = 'light',
+  animate = false
+): ReactNode {
   const isDark = tone === 'dark';
+  const totalWords = content.trim().split(/\s+/).filter(Boolean).length;
+  const stepMs = Math.max(14, Math.min(34, Math.round(2200 / Math.max(1, totalWords))));
+  const blurCounter = animate ? { value: 0, stepMs } : undefined;
   const bodyClass = isDark
     ? 'text-[15px] leading-[1.65] text-zinc-200 sm:text-[16px]'
     : 'text-[15px] leading-[1.65] text-[var(--ink)] sm:text-[16px]';
@@ -124,7 +172,7 @@ export function renderSafeMarkdown(content: string, tone: 'light' | 'dark' = 'li
     if (text) {
       blocks.push(
         <p key={`p-${blockIdx++}`} className={bodyClass}>
-          {renderInline(text, `pi-${blockIdx}`, isDark)}
+          {renderInline(text, `pi-${blockIdx}`, isDark, blurCounter)}
         </p>
       );
     }
@@ -136,7 +184,7 @@ export function renderSafeMarkdown(content: string, tone: 'light' | 'dark' = 'li
     const ordered = listItems[0].ordered;
     const items = listItems.map((item, i) => (
       <li key={`li-${blockIdx}-${i}`} className={listClass}>
-        {renderInline(item.text, `lii-${blockIdx}-${i}`, isDark)}
+        {renderInline(item.text, `lii-${blockIdx}-${i}`, isDark, blurCounter)}
       </li>
     ));
     blocks.push(
@@ -179,7 +227,7 @@ export function renderSafeMarkdown(content: string, tone: 'light' | 'dark' = 'li
       flushParagraph();
       blocks.push(
         <p key={`h-${blockIdx++}`} className={headingClass}>
-          {renderInline(headingMatch[1], `hi-${blockIdx}`, isDark)}
+          {renderInline(headingMatch[1], `hi-${blockIdx}`, isDark, blurCounter)}
         </p>
       );
       continue;
