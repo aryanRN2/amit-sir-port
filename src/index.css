@@ -195,6 +195,36 @@ textarea.ai-composer-input:focus-visible {
   }
 }
 
+/* Smooth materialize-into-existence bloom for the centered /ai orb */
+@keyframes ai-orb-materialize {
+  0% {
+    opacity: 0;
+    transform: scale(0.32);
+    filter: blur(18px);
+  }
+  65% {
+    opacity: 0.95;
+    transform: scale(1.035);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.ai-orb-materialize {
+  animation: ai-orb-materialize 1150ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  will-change: opacity, transform, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb-materialize {
+    animation: none;
+  }
+}
+
 .ai-loader-orb {
   animation: ai-loader-rotate 3.2s linear infinite;
 }
@@ -265,6 +295,44 @@ textarea.ai-composer-input:focus-visible {
 .stage-blur-enter {
   animation: stage-blur-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: opacity, filter, transform;
+}
+
+/* Subtle iridescent metallic shine gliding across the AI nav label */
+@keyframes ai-nav-shine {
+  0% {
+    background-position: 220% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.ai-nav-shine {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  background-image: linear-gradient(
+    110deg,
+    #111111 0%,
+    #111111 32%,
+    #7c3aed 44%,
+    #0ea5e9 50%,
+    #10b981 56%,
+    #111111 68%,
+    #111111 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-nav-shine 3.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-nav-shine {
+    animation: none;
+    background-image: none;
+    color: var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

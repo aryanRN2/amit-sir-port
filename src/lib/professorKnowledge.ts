@@ -224,7 +224,7 @@ export function buildCoreDossier(): string {
     '## SATELLITE, AIRBORNE & OBSERVATORY MISSIONS',
     sensors,
     '',
-    '## FUNDED RESEARCH PROJECTS (10 projects; ₹10.2 Cr+ total across funded grants)',
+    `## FUNDED RESEARCH PROJECTS (${RESEARCH_PROJECTS.length} projects; ₹10.2 Cr+ total across funded grants)`,
     projects,
     '',
     '## EDITED BOOKS (Elsevier)',

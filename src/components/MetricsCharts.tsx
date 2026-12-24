@@ -13,9 +13,9 @@ import {
 } from 'recharts';
 import {
   BIBLIOMETRICS,
+  PUBLICATIONS,
   TOP_COAUTHORS,
   TOP_VENUES,
-  TYPE_BREAKDOWN,
   YEARLY_METRICS,
 } from '../data/publications';
 
@@ -55,10 +55,17 @@ export function MetricsCharts() {
   const accent = '#24574F';
   const tooltipBg = '#FAFAF8';
 
-  const typeData = TYPE_BREAKDOWN.filter((t) => t.count >= 2).map((t) => ({
-    name: TYPE_LABELS[t.type] || t.type,
-    count: t.count,
-  }));
+  const actualOaCount = PUBLICATIONS.filter((p) => p.isOa).length;
+  const typeCounts = new Map<string, number>();
+  for (const pub of PUBLICATIONS) {
+    typeCounts.set(pub.type, (typeCounts.get(pub.type) ?? 0) + 1);
+  }
+  const typeData = [...typeCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([type, count]) => ({
+      name: TYPE_LABELS[type] || type,
+      count,
+    }));
 
   const maxCoauthor = TOP_COAUTHORS[0]?.count || 1;
   const tickFontSize = isNarrow ? 11 : 13;
@@ -71,7 +78,7 @@ export function MetricsCharts() {
             Output &amp; Citation Trends
           </h2>
           <p className="font-mono text-[13px] font-normal tabular-nums text-[var(--muted)]">
-            {BIBLIOMETRICS.oaCount} open-access records · OpenAlex A5086897047
+            {actualOaCount} open-access records · OpenAlex {BIBLIOMETRICS.totalWorks} (+2 BHU 2026)
           </p>
         </div>
 
@@ -82,7 +89,7 @@ export function MetricsCharts() {
                 Annual Citations &amp; Publications (2011–2026)
               </h3>
               <span className="font-mono text-[12px] uppercase tracking-[0.04em] text-[var(--muted)] sm:text-[13px]">
-                Bars: Citations · Line: Works
+                Bars: Citations · Line: Works (OpenAlex)
               </span>
             </div>
             <div className="h-64 w-full sm:h-72">
@@ -153,7 +160,7 @@ export function MetricsCharts() {
               Publication Mix
             </h3>
             <p className="mb-6 text-[15px] font-normal text-[var(--muted)]">
-              {BIBLIOMETRICS.totalWorks} OpenAlex records (+2 BHU 2026)
+              {PUBLICATIONS.length} total catalog records ({BIBLIOMETRICS.totalWorks} OpenAlex + 2 BHU 2026)
             </p>
             <div className="h-64 w-full sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
@@ -204,22 +211,25 @@ export function MetricsCharts() {
           <div className="min-w-0 lg:col-span-6">
             <h3 className="label-mono mb-6">Frequent Collaborators (OpenAlex Co-authors)</h3>
             <ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
-              {TOP_COAUTHORS.slice(0, 10).map((c) => (
-                <li key={c.name} className="grid grid-cols-12 items-center gap-3 py-2.5 sm:gap-4">
-                  <span className="col-span-7 truncate text-[15px] font-normal text-[var(--ink)] sm:col-span-6">
-                    {c.name}
-                  </span>
-                  <div className="col-span-3 h-px bg-[var(--rule)] sm:col-span-4">
-                    <div
-                      className="h-[2px] -translate-y-[0.5px] bg-[var(--accent)]"
-                      style={{ width: `${Math.max(8, (c.count / maxCoauthor) * 100)}%` }}
-                    />
-                  </div>
-                  <span className="col-span-2 text-right font-mono text-[13px] tabular-nums text-[var(--muted)]">
-                    {c.count}
-                  </span>
-                </li>
-              ))}
+              {TOP_COAUTHORS.map((c) => {
+                const displayName = c.name === 'Diksha Diksha' ? 'Diksha' : c.name;
+                return (
+                  <li key={c.name} className="grid grid-cols-12 items-center gap-3 py-2.5 sm:gap-4">
+                    <span className="col-span-7 truncate text-[15px] font-normal text-[var(--ink)] sm:col-span-6">
+                      {displayName}
+                    </span>
+                    <div className="col-span-3 h-px bg-[var(--rule)] sm:col-span-4">
+                      <div
+                        className="h-[2px] -translate-y-[0.5px] bg-[var(--accent)]"
+                        style={{ width: `${Math.max(8, (c.count / maxCoauthor) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="col-span-2 text-right font-mono text-[13px] tabular-nums text-[var(--muted)]">
+                      {c.count}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

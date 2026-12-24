@@ -19,6 +19,14 @@ import {
 } from './chatShared';
 import { AiLoader } from './ui/ai-loader';
 
+const THINKING_PHRASES = [
+  'Thinking',
+  'Reading research',
+  'Checking papers',
+  'Reviewing grants',
+  'Preparing answer',
+];
+
 interface AiPageProps {
   onNavigate: (
     path: PageRoute,
@@ -342,9 +350,11 @@ export function AiPage({ onNavigate }: AiPageProps) {
                 </p>
               </div>
 
-              {/* Centered animated AI orb */}
+              {/* Centered animated AI orb materializing smoothly into existence */}
               <div className="flex w-full items-center justify-center py-6 sm:py-8">
-                <AiLoader text="" size={160} orbRef={landingOrbRef} />
+                <div className="ai-orb-materialize">
+                  <AiLoader text="" size={160} orbRef={landingOrbRef} />
+                </div>
               </div>
 
               {/* Quiet starter chips cleanly below the wave */}
@@ -414,7 +424,8 @@ export function AiPage({ onNavigate }: AiPageProps) {
               {loading && (
                 <article className="border-t border-black/[0.08] pt-5">
                   <AiLoader
-                    text="Thinking"
+                    phrases={THINKING_PHRASES}
+                    intervalMs={1750}
                     size={34}
                     orbRef={thinkingOrbRef}
                     orbHidden={Boolean(orbFlight)}

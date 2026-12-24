@@ -1,58 +1,65 @@
 import type { ResearchPillar, ResearchProject, SensorMission } from '../types';
 
+export interface ResearchNetwork {
+  name: string;
+  role: string;
+  scope: string;
+  url?: string;
+}
+
 export const RESEARCH_PILLARS: ResearchPillar[] = [
   {
     id: 'rs-gis',
     title: 'Multi-Sensor Remote Sensing & GIS',
-    subtitle: 'Optical · Hyperspectral · SAR',
+    subtitle: 'Optical · Hyperspectral · SAR · InSAR',
     description:
-      'Integrating satellite optical, airborne hyperspectral (AVIRIS-NG), geostationary (GISAT), and L & S-band synthetic aperture radar (NISAR-class) imagery for quantitative Earth observation.',
-    topics: ['AVIRIS-NG Hyperspectral', 'L & S-Band SAR', 'GISAT Biophysical Retrieval', 'Sentinel-1/2 Fusion'],
+      'Integrating satellite optical (Sentinel-2, Landsat, MODIS), airborne hyperspectral (AVIRIS-NG), geostationary (GISAT), LiDAR, and L & S-band synthetic aperture radar / InSAR imagery in Google Earth Engine for quantitative Earth observation.',
+    topics: ['AVIRIS-NG Hyperspectral', 'L & S-Band SAR & PSInSAR', 'GISAT Biophysical Retrieval', 'Sentinel-1/2, Landsat & LiDAR'],
     icon: 'satellite',
   },
   {
     id: 'forest-ecology',
     title: 'Forest Dynamics & Ecology',
-    subtitle: 'Biodiversity · Biomass · Carbon',
+    subtitle: 'Biodiversity · Biomass · Phenology · Carbon',
     description:
-      'Assessing global forest tree diversity, above-ground biomass (AGB), carbon sinks, invasive plant species, and climate-vegetation feedbacks through GFBI and LTEO observatories.',
-    topics: ['Above-Ground Biomass', 'Invasive Plant Mapping', 'Mycorrhizal Symbioses', 'LTEO Permanent Plots'],
+      'Assessing global and tropical forest tree diversity, above-ground biomass (AGB), phenological shifts, carbon sinks, and invasive flora (Lantana camara, Chromolaena odorata) across GFBI, LTEO, Nilgiri, Pachmarhi, and Palamau landscapes.',
+    topics: ['Above-Ground Biomass', 'Invasive Flora Mapping', 'Phenological Shifts', 'Mycorrhizal Symbioses & LTEO'],
     icon: 'trees',
   },
   {
     id: 'urban-science',
     title: 'Urbanization & Landscape Transformation',
-    subtitle: 'Morphology · UHI · Green Spaces',
+    subtitle: 'Morphology · LCZ · UHI · Vertical Growth',
     description:
-      'Evaluating urban growth trajectories, 2D/3D urban morphologies, night-time light footprints, and the cooling capacity of urban green spaces across megacities and Himalayan towns.',
-    topics: ['Cellular Automata Growth', 'Land Surface Temperature', 'Green Infrastructure', 'Night-Time Lights'],
+      'Evaluating spatio-temporal urban growth, vertical expansion (PSInSAR), 2D/3D urban morphologies, Local Climate Zones (LCZ), night-time lights, and green-space cooling across Delhi-NCR, Kolkata, Kathmandu, Ranchi, Patna, and Himalayan towns.',
+    topics: ['Cellular Automata Growth', 'Local Climate Zones (LCZ)', 'Land Surface Temperature', 'PSInSAR Vertical Expansion'],
     icon: 'building',
   },
   {
     id: 'hazard-risk',
     title: 'Hazard-Risk and Resilience',
-    subtitle: 'Floods · Fires · Cyclones · Heatwaves',
+    subtitle: 'Floods · Fires · Earthquakes · Heatwaves',
     description:
-      'Modelling extreme flood inundation, wildfire impacts on carbon sequestration, heatwave hazards, and compound disaster risk reduction using nature-based solutions in South Asian and Himalayan basins.',
-    topics: ['Flood Inundation SAR', 'Wildfire Carbon Impact', 'Heatwave Projections', 'Nature-Based DRR'],
+      'Modelling extreme floods (Kashmir, Kerala, Kosi, Brahmaputra & Kaziranga National Park), wildfire carbon impacts, seismic/earthquake deformation (Kathmandu & NE India), tropical cyclones, heatwaves, and COVID-19 environmental shifts using nature-based solutions.',
+    topics: ['Flood Inundation SAR', 'Wildfire Carbon Impact', 'Seismic & Cyclone Risk', 'Heatwaves & Nature-Based DRR'],
     icon: 'shield',
   },
   {
     id: 'geospatial-ai',
     title: 'Remote Sensing and AI / ML',
-    subtitle: 'Deep Learning · Uncertainty · Scale',
+    subtitle: 'Deep Learning · GEE · Uncertainty · Scale',
     description:
-      'Deploying machine learning and deep learning workflows over continental-scale forest inventories and satellite time series with explicit uncertainty quantification.',
-    topics: ['Continental Tree Density', 'Uncertainty Quantification', 'Ensemble AGB Models', 'MCDM–AHP Spatial Models'],
+      'Deploying machine learning, deep learning, and cloud workflows (Google Earth Engine) over continental-scale forest inventories and satellite time series with explicit uncertainty quantification.',
+    topics: ['Continental Tree Density', 'Uncertainty Quantification', 'Ensemble AGB Models', 'Google Earth Engine & MCDM–AHP'],
     icon: 'cpu',
   },
   {
     id: 'climate-soil',
     title: 'Climate Change & Soil Processes',
-    subtitle: 'Biogeographic Zones · Sustainability',
+    subtitle: 'Biogeographic Zones · Cryosphere · SDGs',
     description:
-      'Tracking long-term precipitation shifts, warming anomalies, and soil-ecosystem interactions across forests and grasslands under India’s Climate Change Action Plan.',
-    topics: ['Precipitation Shifts', 'Soil-Ecosystem Processes', 'Carbon Budgets', 'UN SDGs 13 & 15'],
+      'Tracking long-term precipitation shifts, warming anomalies, wildfire–carbon feedbacks, glacial/cryosphere studies, and soil-ecosystem interactions across forests and grasslands under India’s Climate Change Action Plan.',
+    topics: ['Precipitation Shifts', 'Soil-Ecosystem Processes', 'Carbon Budgets & Fire Feedbacks', 'UN SDGs 13 & 15'],
     icon: 'globe',
   },
 ];
@@ -81,6 +88,53 @@ export const SENSOR_MISSIONS: SensorMission[] = [
     agency: 'MoEFCC · IISc Bengaluru',
     category: 'National Observatory Network',
     description: 'Multi-decadal monitoring of forest dynamics and soil processes across biogeographic zones.',
+  },
+  {
+    name: 'Sentinel-1/2, Landsat & MODIS',
+    agency: 'ESA · NASA / USGS',
+    category: 'Multi-Spectral & SAR Time Series',
+    description: 'Long-term land-cover dynamics, surface temperature, urban growth, and PSInSAR deformation.',
+  },
+  {
+    name: 'Google Earth Engine & LiDAR',
+    agency: 'Cloud EO · Active Canopy Sensing',
+    category: 'Planetary-Scale Computing',
+    description: 'Continental-scale canopy height, deep-learning tree density, and ensemble biomass workflows.',
+  },
+];
+
+export const RESEARCH_NETWORKS: ResearchNetwork[] = [
+  {
+    name: 'Purdue University — FACAI Lab',
+    role: 'Fulbright-Nehru Visiting Scholar',
+    scope: 'West Lafayette, USA · Global forest AI',
+    url: 'https://ag.purdue.edu/facai/team.html',
+  },
+  {
+    name: 'Global Forest Biodiversity Initiative (GFBI)',
+    role: 'Contributor & Member',
+    scope: 'USA · Global tree diversity consortia',
+  },
+  {
+    name: 'Global Land Programme (GLP)',
+    role: 'Network Researcher',
+    scope: 'International · Land-system science',
+  },
+  {
+    name: 'IUCN Commission on Ecosystem Management',
+    role: 'Commission Member',
+    scope: 'South Asia · Ecosystem resilience',
+  },
+  {
+    name: 'American Geophysical Union (AGU)',
+    role: 'Member',
+    scope: 'USA · Earth & space sciences',
+  },
+  {
+    name: 'Indian Society of Remote Sensing (ISRS)',
+    role: 'President, Varanasi Chapter',
+    scope: 'India · Geospatial community',
+    url: 'https://www.isrs-india.org/',
   },
 ];
 
@@ -220,5 +274,18 @@ export const RESEARCH_PROJECTS: ResearchProject[] = [
     summary:
       'Evaluated tropical Western Ghats forest health indicators and above-ground biomass using narrow-band airborne imaging spectroscopy.',
     tags: ['AVIRIS-NG', 'Forest Health', 'Western Ghats', 'Biomass'],
+  },
+  {
+    id: 'cwc-jharkhand-water',
+    title:
+      'Rural Drinking Water Supply, Solar-Powered Piped Water, Rainwater Harvesting & Abandoned Stone Mine Pit Reclamation (Jharkhand Pilot)',
+    agency: 'Columbia Water Center, Columbia University, New York',
+    agencyKey: 'International',
+    period: '2013 – 2014',
+    role: 'Principal Investigator',
+    status: 'Completed',
+    summary:
+      'Multi-purpose R&D pilot (including Sanga Village, Ranchi) evaluating sustainable low-cost solar-powered piped drinking water, rainwater harvesting, and reclaiming water stored in abandoned stone mine/quarry pits for rural communities.',
+    tags: ['Columbia Water Center', 'Solar Water', 'Rainwater Harvesting', 'Rural Jharkhand'],
   },
 ];

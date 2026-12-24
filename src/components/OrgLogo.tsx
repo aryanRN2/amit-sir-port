@@ -34,6 +34,10 @@ const ORG_RULES: { match: string[]; info: OrgMatch }[] = [
   { match: ['cartographic association', 'inca'], info: { monogram: 'INCA', label: 'INCA' } },
   { match: ['tropical ecology', 'iste'], info: { monogram: 'ISTE', label: 'ISTE' } },
   { match: ['institute of forest productivity', 'ifp'], info: { monogram: 'IFP', label: 'IFP Ranchi' } },
+  { match: ['columbia water', 'columbia university'], info: { monogram: 'CU', label: 'Columbia University' } },
+  { match: ['serb', 'science and engineering research'], info: { monogram: 'SERB', label: 'SERB, GoI' } },
+  { match: ['esa', 'european space'], info: { monogram: 'ESA', label: 'ESA / NASA' } },
+  { match: ['google earth engine', 'cloud eo'], info: { monogram: 'GEE', label: 'Google Earth Engine' } },
 ];
 
 export function resolveOrgLogo(name: string): OrgMatch | null {

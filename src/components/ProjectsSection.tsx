@@ -9,6 +9,7 @@ const AGENCY_FILTERS: { key: 'ALL' | FundingAgencyKey; label: string }[] = [
   { key: 'ISRO', label: 'ISRO (SAC)' },
   { key: 'MoEFCC', label: 'MoEFCC (LTEO)' },
   { key: 'DBT', label: 'DBT' },
+  { key: 'International', label: 'International' },
 ];
 
 export function ProjectsSection() {

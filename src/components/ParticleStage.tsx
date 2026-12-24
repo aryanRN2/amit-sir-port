@@ -80,11 +80,15 @@ const SECTION_STAGE_COPY: Partial<Record<PageRoute, SectionStageMeta>> = {
     heading: 'Research & Impact',
     description:
       'Quantifying forest dynamics, urban thermal comfort, and geo-environmental hazard resilience through multi-sensor Earth observation and Geo-AI.',
-    subline: 'AVIRIS-NG · Airborne L & S-Band SAR · GISAT · LTEO',
+    subline: 'AVIRIS-NG · L & S-Band SAR · GISAT · LTEO · GEE',
     facts: [
       { label: 'Research Pillars', value: String(RESEARCH_PILLARS.length), note: 'Interdisciplinary tracks' },
-      { label: 'Sensor Missions', value: String(SENSOR_MISSIONS.length), note: 'NASA–ISRO & MoEFCC' },
-      { label: 'Study Regions', value: 'Pan-India', note: 'Himalayas · Central India · Western Ghats' },
+      { label: 'Missions & Platforms', value: String(SENSOR_MISSIONS.length), note: 'NASA–ISRO, ESA & MoEFCC' },
+      {
+        label: 'Study Regions',
+        value: 'Global & Pan-India',
+        note: 'Himalayas · Central India · Western Ghats · North America · South Asia',
+      },
     ],
   },
   '/projects': {
@@ -92,7 +96,7 @@ const SECTION_STAGE_COPY: Partial<Record<PageRoute, SectionStageMeta>> = {
     heading: 'Projects & Grants',
     description:
       'National R&D initiatives investigating wildfire impacts on carbon sequestration, long-term forest and soil observatories, invasive flora, and airborne SAR.',
-    subline: 'ISRO–SAC Ahmedabad · MoEFCC (LTEO / IISc) · DBT',
+    subline: 'ISRO–SAC Ahmedabad · MoEFCC (LTEO / IISc) · DBT · Columbia Water Center',
     facts: [
       { label: 'Funded Research', value: '₹10.2 Cr+', note: 'Across national agencies' },
       {
@@ -200,9 +204,10 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
   const isBustMode = activeForm === 'bust';
   const activeState = isBustMode ? (hoveredState ?? ROUTE_STATE[currentRoute]) : 'idle';
   const resting = activeState === 'idle';
-  const navItems = isHome
-    ? NAV_ITEMS
-    : [{ path: '/' as PageRoute, label: 'Overview', state: 'idle' as ParticleAgentState }, ...NAV_ITEMS];
+  const navItems = [
+    { path: '/' as PageRoute, label: 'Overview', state: 'idle' as ParticleAgentState },
+    ...NAV_ITEMS,
+  ];
 
   const revealClass = (delayClass: string) =>
     `transition-[opacity,transform,filter] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${delayClass} ${
@@ -444,6 +449,7 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
           >
             {navItems.map((item, idx) => {
               const active = currentRoute === item.path;
+              const isAi = item.path === '/ai';
               return (
                 <span key={item.path} className="inline-flex items-center gap-3 sm:gap-4">
                   {idx > 0 && (
@@ -452,7 +458,7 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
                     </span>
                   )}
                   <a
-                    href={item.path === '/' ? '#top' : item.path === '/ai' ? '/ai' : `#${item.path.slice(1)}`}
+                    href={item.path === '/' ? '#top' : isAi ? '/ai' : `#${item.path.slice(1)}`}
                     onClick={onNavigate(item.path)}
                     onMouseEnter={() => {
                       if (isBustMode) setHoveredState(item.state);
@@ -462,13 +468,17 @@ export function ParticleStage({ currentRoute, onNavigate }: ParticleStageProps) 
                     }}
                     onBlur={() => setHoveredState(null)}
                     aria-current={active ? 'page' : undefined}
-                    className={`inline-flex min-h-[40px] items-center transition-colors ${
-                      active
-                        ? 'text-[var(--accent)] underline decoration-[var(--accent)] underline-offset-4'
-                        : 'text-[var(--muted)] hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4 focus-visible:text-[var(--accent)] focus-visible:underline focus-visible:underline-offset-4'
-                    }`}
+                    className={
+                      isAi
+                        ? 'inline-flex min-h-[40px] items-center transition-opacity hover:opacity-75 focus-visible:underline focus-visible:decoration-[var(--accent)] focus-visible:underline-offset-4'
+                        : `inline-flex min-h-[40px] items-center transition-colors ${
+                            active
+                              ? 'text-[var(--accent)] underline decoration-[var(--accent)] underline-offset-4'
+                              : 'text-[var(--muted)] hover:text-[var(--accent)] hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4 focus-visible:text-[var(--accent)] focus-visible:underline focus-visible:underline-offset-4'
+                          }`
+                    }
                   >
-                    {item.label}
+                    <span className={isAi ? 'ai-nav-shine' : undefined}>{item.label}</span>
                   </a>
                 </span>
               );

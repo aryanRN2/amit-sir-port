@@ -112,6 +112,14 @@ export const AWARDS: AwardItem[] = [
   },
   {
     year: '2022',
+    title: 'Research Award',
+    organization: 'Central University of Jharkhand',
+    category: 'National',
+    description:
+      'Conferred by the Central University of Jharkhand in recognition of distinguished research excellence and scholarly output.',
+  },
+  {
+    year: '2022',
     title: 'Fellow Award',
     organization: 'Society for Science of Climate Change and Sustainable Environment (SSCE), New Delhi',
     category: 'Society',
@@ -125,6 +133,14 @@ export const AWARDS: AwardItem[] = [
     category: 'Society',
     description:
       'Recognized as an emerging leader applying geospatial technologies to climate and landscape ecology research.',
+  },
+  {
+    year: '2017',
+    title: 'SERB International Travel Support (ITS) Grant',
+    organization: 'Science and Engineering Research Board (SERB), Govt. of India',
+    category: 'International',
+    description:
+      'Awarded national travel support to present collaborative forest biodiversity research at the GFBI–FECS Joint Symposium (September 2017).',
   },
 ];
 
